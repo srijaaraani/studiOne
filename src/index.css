@@ -1,0 +1,77 @@
+/* The look of the whole site. The colors and fonts at the top are
+   "variables": change one here and it changes everywhere. */
+:root {
+  --bg: #f6f1ea;
+  --surface: #fffdf9;
+  --text: #2f2a26;
+  --muted: #7a6f66;
+  --accent: #2f2a26;
+  --accent-text: #f6f1ea;
+  --border: #e4dbcf;
+  --radius: 14px;
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+main { max-width: 1040px; margin: 0 auto; padding: 0 24px 64px; }
+
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 500; margin: 0 0 12px; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.2rem; }
+p { margin: 0 0 12px; }
+a { color: inherit; text-decoration: none; }
+
+/* Top bar */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 1040px; margin: 0 auto; padding: 20px 24px;
+}
+.logo { font-family: var(--font-heading); font-size: 1.4rem; }
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.link { color: var(--muted); padding: 8px; }
+.link:hover { color: var(--text); }
+
+/* Buttons */
+.button {
+  display: inline-block; padding: 10px 20px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-text);
+  border: 1px solid var(--accent); font: inherit; cursor: pointer;
+}
+.button:hover { opacity: 0.85; }
+.button-ghost { background: transparent; color: var(--accent); }
+
+/* Landing page */
+.hero { padding: 72px 0 56px; max-width: 680px; }
+.lead { color: var(--muted); font-size: 1.15rem; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.sections { padding-top: 16px; }
+
+/* Cards (used on the landing page and the Stash page) */
+.card-grid {
+  display: grid; gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.card {
+  display: block; text-align: left; font: inherit; color: inherit;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+}
+a.card:hover, .card-new:hover { border-color: var(--text); }
+.card p { color: var(--muted); }
+.card-new { border-style: dashed; cursor: pointer; color: var(--muted); }
+.tag { font-size: 0.85rem; color: var(--muted); }
+
+/* Inner pages */
+.page { padding: 48px 0; }
+.page .lead { margin-bottom: 28px; }
