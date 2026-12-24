@@ -1,77 +1,222 @@
-/* The look of the whole site. The colors and fonts at the top are
-   "variables": change one here and it changes everywhere. */
+/* The look of the whole site.
+   Everything you'd want to tweak (colors, fonts, roundness) is in this
+   first block. Change one value here and it changes everywhere. */
 :root {
-  --bg: #f6f1ea;
-  --surface: #fffdf9;
-  --text: #2f2a26;
-  --muted: #7a6f66;
-  --accent: #2f2a26;
-  --accent-text: #f6f1ea;
-  --border: #e4dbcf;
-  --radius: 14px;
-  --font-heading: Georgia, 'Times New Roman', serif;
-  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Base */
+  --page: #efe9e0;        /* warm sand behind everything */
+  --panel: #f8f4ee;       /* the big rounded panels */
+  --card: #fffdf9;        /* small cards on top of panels */
+  --ink: #26231f;         /* text, and the dark pill buttons */
+  --muted: #857c71;       /* quieter text */
+  --line: #e2d9cc;        /* thin borders */
+
+  /* Soft tones for cards and thumbnails */
+  --sage: #c9d1bd;
+  --sage-deep: #9fae94;
+  --sky: #cfd9de;
+  --sky-deep: #a3b5be;
+  --gold: #ecd9b0;
+  --gold-deep: #d2b277;
+  --sand: #e6d6c6;
+  --sand-deep: #c9ad95;
+
+  /* Fonts */
+  --font-display: 'Bodoni Moda', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Shapes */
+  --radius-lg: 32px;
+  --radius: 22px;
+  --pill: 999px;
+
+  color-scheme: light;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
-  line-height: 1.5;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.55 var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }
 
-main { max-width: 1040px; margin: 0 auto; padding: 0 24px 64px; }
+main { max-width: 1180px; margin: 0 auto; padding: 0 20px 56px; }
 
-h1, h2, h3 { font-family: var(--font-heading); font-weight: 500; margin: 0 0 12px; }
-h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; }
-h2 { font-size: 1.6rem; }
-h3 { font-size: 1.2rem; }
-p { margin: 0 0 12px; }
+h1, h2, p { margin: 0; }
 a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Text styles */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.2rem, 9vw, 5.6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.display-sm { font-size: clamp(2.4rem, 6vw, 3.4rem); }
+.lead { color: var(--muted); font-size: 1.05rem; max-width: 34ch; }
+.label {
+  font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Buttons and pills */
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 22px; border-radius: var(--pill);
+  background: var(--ink); color: var(--panel);
+  border: 1px solid var(--ink); font-size: 0.92rem; font-weight: 500;
+  cursor: pointer; transition: opacity 0.2s;
+}
+.button:hover { opacity: 0.85; }
+.button-ghost { background: transparent; color: var(--ink); }
+.text-link { color: var(--muted); font-size: 0.92rem; padding: 10px 6px; }
+.text-link:hover { color: var(--ink); }
+
+.tag {
+  display: inline-block; padding: 5px 14px; border-radius: var(--pill);
+  border: 1px solid var(--ink); font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.tag:first-child { background: var(--ink); color: var(--panel); }
+.badge {
+  display: inline-block; padding: 4px 12px; border-radius: var(--pill);
+  background: rgba(38, 35, 31, 0.55); color: #fff;
+  font-size: 0.66rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.plus {
+  display: inline-grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--ink); color: var(--panel); font-size: 1.1rem; line-height: 1;
+}
 
 /* Top bar */
 .header {
-  display: flex; align-items: center; justify-content: space-between;
-  max-width: 1040px; margin: 0 auto; padding: 20px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  max-width: 1180px; margin: 0 auto; padding: 18px 20px; flex-wrap: wrap;
 }
-.logo { font-family: var(--font-heading); font-size: 1.4rem; }
-.header-actions { display: flex; align-items: center; gap: 12px; }
-.link { color: var(--muted); padding: 8px; }
-.link:hover { color: var(--text); }
-
-/* Buttons */
-.button {
-  display: inline-block; padding: 10px 20px; border-radius: 999px;
-  background: var(--accent); color: var(--accent-text);
-  border: 1px solid var(--accent); font: inherit; cursor: pointer;
+.logo { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: -0.01em; }
+.pill-nav {
+  display: flex; gap: 4px; padding: 4px; border-radius: var(--pill);
+  background: var(--panel); border: 1px solid var(--line);
 }
-.button:hover { opacity: 0.85; }
-.button-ghost { background: transparent; color: var(--accent); }
-
-/* Landing page */
-.hero { padding: 72px 0 56px; max-width: 680px; }
-.lead { color: var(--muted); font-size: 1.15rem; }
-.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-.sections { padding-top: 16px; }
-
-/* Cards (used on the landing page and the Stash page) */
-.card-grid {
-  display: grid; gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+.pill-nav a {
+  padding: 8px 20px; border-radius: var(--pill); font-size: 0.9rem; color: var(--muted);
 }
-.card {
-  display: block; text-align: left; font: inherit; color: inherit;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 20px;
-}
-a.card:hover, .card-new:hover { border-color: var(--text); }
-.card p { color: var(--muted); }
-.card-new { border-style: dashed; cursor: pointer; color: var(--muted); }
-.tag { font-size: 0.85rem; color: var(--muted); }
+.pill-nav a.active { background: var(--ink); color: var(--panel); }
+.header-actions { display: flex; align-items: center; gap: 10px; }
 
-/* Inner pages */
-.page { padding: 48px 0; }
-.page .lead { margin-bottom: 28px; }
+/* The big rounded panel */
+.panel {
+  background: var(--panel); border-radius: var(--radius-lg);
+  padding: 14px; display: grid; gap: 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  box-shadow: 0 1px 0 rgba(38, 35, 31, 0.04), 0 20px 50px -30px rgba(38, 35, 31, 0.25);
+}
+
+/* Landing: the welcome side */
+.panel-main {
+  order: 2;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 18px; padding: 48px 24px 32px;
+  border-left: 1px solid var(--line);
+}
+.panel-main .lead { margin-bottom: 4px; }
+.tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+.panel-foot {
+  margin-top: auto; padding-top: 40px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 0.8rem; color: var(--muted); max-width: 30ch;
+}
+.starburst { width: 36px; height: 36px; stroke: var(--ink); stroke-width: 0.8; }
+
+/* Landing: the section cards */
+.panel-cards { order: 1; display: grid; gap: 12px; }
+.section-card {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 14px;
+  min-height: 168px; padding: 22px; border-radius: var(--radius);
+  transition: transform 0.2s;
+}
+.section-card:hover { transform: translateY(-2px); }
+.section-card::after {           /* the soft oval cutout, like a photo window */
+  content: ''; position: absolute; right: -30px; bottom: -50px;
+  width: 140px; height: 180px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+.section-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.section-card h2 { font-family: var(--font-display); font-weight: 400; font-size: 2rem; line-height: 1.05; }
+.section-card .label { color: rgba(38, 35, 31, 0.6); margin-top: 6px; }
+.section-card-blurb { max-width: 28ch; font-size: 0.92rem; color: rgba(38, 35, 31, 0.75); }
+.pill-more {
+  position: relative; z-index: 1; align-self: flex-start; margin-top: auto;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 4px 4px 4px 16px; border-radius: var(--pill);
+  background: var(--ink); color: var(--panel); font-size: 0.82rem;
+}
+.pill-more .plus { background: var(--panel); color: var(--ink); width: 26px; height: 26px; }
+
+/* Tones: soft gradients that stand in for photos */
+.tone-sage { background: linear-gradient(160deg, var(--sage), var(--sage-deep)); }
+.tone-sky  { background: linear-gradient(160deg, var(--sky), var(--sky-deep)); }
+.tone-gold { background: linear-gradient(160deg, var(--gold), var(--gold-deep)); }
+.tone-sand { background: linear-gradient(160deg, var(--sand), var(--sand-deep)); }
+
+/* Inner pages (Stash, Coming soon) */
+.panel-page { grid-template-columns: minmax(0, 1fr); padding: 32px 24px; gap: 28px; }
+.panel-center { justify-items: center; text-align: center; padding: 64px 24px; gap: 16px; }
+.page-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px;
+}
+.page-head .label { margin-bottom: 8px; }
+.page-head .lead { margin-top: 10px; }
+
+/* Stash folders */
+.folder-grid {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+.folder-card {
+  display: flex; flex-direction: column; text-align: left;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 8px; transition: transform 0.2s;
+}
+.folder-card:hover { transform: translateY(-2px); }
+.thumb {
+  position: relative; overflow: hidden; height: 150px; border-radius: 16px;
+  display: flex; align-items: flex-start; justify-content: flex-end; padding: 12px;
+}
+.thumb-oval {
+  position: absolute; left: 16px; bottom: -40px;
+  width: 90px; height: 120px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+.folder-body { padding: 14px 10px 10px; }
+.folder-body h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.1; }
+.folder-body p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+.folder-new {
+  align-items: center; justify-content: center; gap: 12px; min-height: 230px;
+  border-style: dashed; background: transparent; color: var(--muted); cursor: pointer;
+}
+
+/* Phones and narrow screens: stack everything */
+@media (max-width: 820px) {
+  .panel { grid-template-columns: minmax(0, 1fr); }
+  .panel-main { order: 1; border-left: 0; border-bottom: 1px solid var(--line); padding: 36px 12px 32px; }
+  .panel-foot { padding-top: 24px; }
+  .panel-cards { order: 2; }
+  .header { justify-content: space-between; }
+  .pill-nav { order: 3; width: 100%; justify-content: center; }
+  .pill-nav a { flex: 1; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

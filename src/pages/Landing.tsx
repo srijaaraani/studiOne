@@ -1,41 +1,48 @@
 // The landing page: the first thing people see at the home address.
+// One big rounded panel: the welcome on one side, the section cards on the other.
 import { Link } from 'react-router-dom'
-
-// The sections studiOne will have. Only Stash has a page so far.
-// Change the words here and the cards on the page change with them.
-const sections = [
-  { name: 'Stash', blurb: 'Links you saved to come back to, grouped into folders.', path: '/stash', ready: true },
-  { name: 'Goals', blurb: 'Things you want to work toward, one small step at a time.', path: '/goals', ready: false },
-  { name: 'Brainstorm', blurb: 'Loose ideas, half thoughts and everything in between.', path: '/brainstorm', ready: false },
-  { name: 'Projects', blurb: 'The things you are making, all in one place.', path: '/projects', ready: false },
-]
+import { sections } from '../data/sections'
+import Starburst from '../components/Starburst'
 
 export default function Landing() {
   return (
-    <>
-      <section className="hero">
-        <h1>A calm place for everything you want to come back to.</h1>
-        <p className="lead">
-          Save ideas, links, goals and projects in one visual space, and pick them up whenever you're ready.
-        </p>
-        <div className="hero-actions">
+    <div className="panel">
+      <section className="panel-main">
+        <p className="label">Your personal studio</p>
+        <h1 className="display">studiOne</h1>
+        <p className="lead">A calm place for everything you want to come back to.</p>
+        <div className="tags">
+          {sections.map((s) => (
+            <span key={s.name} className="tag">{s.label}</span>
+          ))}
+        </div>
+        <div className="actions">
           <Link to="/stash" className="button">Open my stash</Link>
           <Link to="/signup" className="button button-ghost">Get started</Link>
         </div>
-      </section>
-
-      <section className="sections">
-        <h2>What's inside</h2>
-        <div className="card-grid">
-          {sections.map((s) => (
-            <Link key={s.name} to={s.path} className="card">
-              <h3>{s.name}</h3>
-              <p>{s.blurb}</p>
-              <span className="tag">{s.ready ? 'Open' : 'Coming soon'}</span>
-            </Link>
-          ))}
+        <div className="panel-foot">
+          <Starburst />
+          <p>Ideas, links, goals and projects, kept neat and easy to find.</p>
         </div>
       </section>
-    </>
+
+      <section className="panel-cards" aria-label="Sections">
+        {sections.map((s) => (
+          <Link key={s.name} to={s.path} className={`section-card tone-${s.tone}`}>
+            <div className="section-card-top">
+              <div>
+                <h2>{s.name}</h2>
+                <p className="label">{s.label}</p>
+              </div>
+              <span className="badge">{s.ready ? 'Open' : 'Soon'}</span>
+            </div>
+            <p className="section-card-blurb">{s.blurb}</p>
+            <span className="pill-more">
+              {s.ready ? 'Open' : 'Coming soon'} <span className="plus">+</span>
+            </span>
+          </Link>
+        ))}
+      </section>
+    </div>
   )
 }
