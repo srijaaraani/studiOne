@@ -1,12 +1,13 @@
 // The landing page: the first thing people see at the home address.
 // One big rounded panel: the welcome on one side, the section cards on the other.
+// The card column scrolls on its own (sideways on phones).
 import { Link } from 'react-router-dom'
 import { sections } from '../data/sections'
 import Starburst from '../components/Starburst'
 
 export default function Landing() {
   return (
-    <div className="panel">
+    <div className="panel panel-landing">
       <section className="panel-main">
         <p className="label">Your personal studio</p>
         <h1 className="display">studiOne</h1>
