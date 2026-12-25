@@ -1,26 +1,30 @@
 # studiOne
-A personal creative workspace for logging everyday activities, collecting things worth revisiting, organizing projects, and tracking personal goals. Designed as a calm, visual space to capture small steps, ideas, inspiration, and things people want to work toward over time.
+A personal creative space for collecting things worth revisiting, organizing projects and tracking goals. It's an Android app, built with web code.
 
-## Where it stands
-A clickable prototype: a landing page, a Stash page with example folders, and "coming soon" pages for everything else. No accounts and no database yet, so nothing is saved.
+## What works so far
+**Stash:** share a link from any app (browser, Instagram, YouTube…) and pick **studiOne** in the share menu. Choose a group, tap Save, and you're sent back to where you were. Links show a thumbnail when the site gives one. You can also tap **+** to paste a link.
 
-## See it on your computer
-You need [Node.js](https://nodejs.org) installed (the LTS version is fine).
+Groups can be created, renamed and deleted. Links can be opened, moved, copied or deleted. Everything is stored on the phone; there are no accounts yet.
 
+## Getting the app
+Every push to a `feature/` branch builds the app on GitHub (see the Actions tab). The install file is attached to each run as **studione-apk**.
+
+## Working on it
 ```
 npm install
-npm run dev
+npm run dev        # the app in a normal browser (sharing only works on the phone)
+npm run build      # build the web part
+npx cap sync android   # copy it into the Android project
 ```
 
-Then open the address it prints (usually http://localhost:5173). The page refreshes by itself when you change a file.
-
 ## What each part does
-- `index.html`: the one HTML page. React draws everything inside it.
-- `src/main.tsx`: the starting point that switches the app on.
-- `src/App.tsx`: the map of the site, which page shows at which address.
-- `src/components/Header.tsx`: the top bar on every page.
-- `src/pages/Landing.tsx`: the home page and its buttons.
-- `src/pages/Stash.tsx`: the Stash section, for saved links in folders.
-- `src/pages/ComingSoon.tsx`: shown for pages that aren't built yet.
-- `src/index.css`: the look. Colors and fonts are at the top.
-- `package.json`: the list of tools the site uses and the commands to run it.
+- `src/App.tsx`: the app's frame. Switches screens, shows the save sheet, listens for shared links.
+- `src/screens/Home.tsx`: the home screen with all your Stash groups.
+- `src/screens/GroupScreen.tsx`: one group and its links.
+- `src/components/SaveSheet.tsx`: the sheet for saving a link into a group.
+- `src/lib/store.tsx`: all Stash data and how it's saved on the phone.
+- `src/lib/links.ts`: finds the link in shared text and fetches its title and thumbnail.
+- `src/lib/shareIn.ts` + `android/app/src/main/java/app/studione/ShareInPlugin.java`: the bridge that receives links from Android's share menu.
+- `src/index.css`: the look. The four colors are at the top.
+- `android/`: the Android project. `capacitor.config.ts` holds the app's name and id.
+- `.github/workflows/android.yml`: the GitHub build that makes the install file.

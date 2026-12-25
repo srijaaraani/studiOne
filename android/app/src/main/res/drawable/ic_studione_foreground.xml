@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- back card, in the pastel accent -->
+    <path android:fillColor="#F2C9B8"
+        android:pathData="M42,34h30a6,6 0,0 1,6 6v26a6,6 0,0 1,-6 6h-30a6,6 0,0 1,-6 -6v-26a6,6 0,0 1,6 -6z"/>
+    <!-- front card, cream -->
+    <path android:fillColor="#F4EFE6"
+        android:pathData="M36,40h30a6,6 0,0 1,6 6v26a6,6 0,0 1,-6 6h-30a6,6 0,0 1,-6 -6v-26a6,6 0,0 1,6 -6z"/>
+    <!-- bookmark notch -->
+    <path android:fillColor="#1F2A44"
+        android:pathData="M44,40h10v16l-5,-4l-5,4z"/>
+</vector>
