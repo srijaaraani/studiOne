@@ -1,10 +1,10 @@
 # Builds the studiOne Android app on GitHub and saves the install file (APK).
-# Runs on every push to a feature/ branch, or by hand from the Actions tab.
+# Runs on every push to main or a feature/ branch, or by hand from the Actions tab.
 name: Build Android app
 
 on:
   push:
-    branches: ['feature/**']
+    branches: [main, 'feature/**']
   workflow_dispatch:
 
 jobs:

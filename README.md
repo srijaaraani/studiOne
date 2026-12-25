@@ -7,7 +7,7 @@ A personal creative space for collecting things worth revisiting, organizing pro
 Groups can be created, renamed and deleted. Links can be opened, moved, copied or deleted. Everything is stored on the phone; there are no accounts yet.
 
 ## Getting the app
-Every push to a `feature/` branch builds the app on GitHub (see the Actions tab). The install file is attached to each run as **studione-apk**.
+Every push to `main` or a `feature/` branch builds the app on GitHub (see the Actions tab). The install file is attached to each run as **studione-apk**.
 
 ## Working on it
 ```
