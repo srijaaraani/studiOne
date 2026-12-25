@@ -5,7 +5,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 // shows whatever is live on Vercel, so screen changes appear without a reinstall.
 // If the phone is offline, it falls back to the screens built into the app.
 // Leave it empty to use only the built-in screens.
-const LIVE_URL = ''
+const LIVE_URL = 'https://studio-won.vercel.app'
 
 const config: CapacitorConfig = {
   appId: 'app.studione',
