@@ -1,5 +1,6 @@
-// Sign in with your email (a 6-digit code, no password), see backup status,
-// sync by hand or sign out.
+// Sign in with email and password, see backup status, sync by hand or sign out.
+// The sign-in method can change later (for example to emailed codes): your
+// links belong to your account id, not to the way you sign in.
 import { useState } from 'react'
 import Sheet from './Sheet'
 import { useStash } from '../lib/store'
@@ -16,8 +17,8 @@ function ago(ms?: number) {
 export default function AccountSheet({ onClose, toast }: { onClose: () => void; toast: (m: string) => void }) {
   const { session, syncState, lastSynced, syncNow, signOut, links } = useStash()
   const [email, setEmail] = useState('')
-  const [code, setCode] = useState('')
-  const [step, setStep] = useState<'email' | 'code'>('email')
+  const [password, setPassword] = useState('')
+  const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [confirmOut, setConfirmOut] = useState(false)
@@ -30,20 +31,20 @@ export default function AccountSheet({ onClose, toast }: { onClose: () => void; 
     )
   }
 
-  async function sendCode() {
+  async function submit() {
     setBusy(true); setError('')
-    const { error } = await supabase!.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } })
+    const creds = { email: email.trim(), password }
+    const { data, error } = mode === 'signin'
+      ? await supabase!.auth.signInWithPassword(creds)
+      : await supabase!.auth.signUp(creds)
     setBusy(false)
-    if (error) setError(error.message)
-    else setStep('code')
-  }
-
-  async function verify() {
-    setBusy(true); setError('')
-    const { error } = await supabase!.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' })
-    setBusy(false)
-    if (error) setError("That code didn't work. Check it, or send a new one.")
-    else { toast('Signed in, backing up your links'); onClose() }
+    if (error) {
+      setError(error.message === 'Invalid login credentials' ? "That email and password don't match." : error.message)
+    } else if (!data.session) {
+      setError('Check your email to confirm the account, then sign in.')
+    } else {
+      toast('Signed in, backing up your links'); onClose()
+    }
   }
 
   if (session) {
@@ -71,24 +72,23 @@ export default function AccountSheet({ onClose, toast }: { onClose: () => void; 
     )
   }
 
+  const canSubmit = email.includes('@') && password.length >= 6
   return (
-    <Sheet title="Back up your links" onClose={onClose}>
-      <p className="muted">Sign in with your email to keep your links safe and see them on your other devices. No password, just a code.</p>
-      {step === 'email' ? (
-        <form onSubmit={(e) => { e.preventDefault(); if (email.includes('@')) sendCode() }}>
-          <input className="input input-top" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com"
-            value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button className="btn btn-primary btn-full" disabled={busy || !email.includes('@')}>{busy ? 'Sending…' : 'Send code'}</button>
-        </form>
-      ) : (
-        <form onSubmit={(e) => { e.preventDefault(); if (code.trim().length >= 6) verify() }}>
-          <p className="small muted input-top">We sent a code to {email.trim()}.</p>
-          <input className="input code-input" inputMode="numeric" autoComplete="one-time-code" placeholder="123456" maxLength={10}
-            value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
-          <button className="btn btn-primary btn-full" disabled={busy || code.trim().length < 6}>{busy ? 'Checking…' : 'Sign in'}</button>
-          <button type="button" className="btn btn-ghost btn-full" onClick={() => { setStep('email'); setCode(''); setError('') }}>Use a different email</button>
-        </form>
-      )}
+    <Sheet title={mode === 'signin' ? 'Sign in' : 'Create your account'} onClose={onClose}>
+      <p className="muted">Sign in to keep your links safe and see them on your other devices.</p>
+      <form onSubmit={(e) => { e.preventDefault(); if (canSubmit) submit() }}>
+        <input className="input input-top" type="email" inputMode="email" autoComplete="email" placeholder="Email"
+          value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input className="input" type="password" placeholder="Password (6+ characters)"
+          autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+          value={password} onChange={(e) => setPassword(e.target.value)} />
+        <button className="btn btn-primary btn-full" disabled={busy || !canSubmit}>
+          {busy ? 'One moment…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+        </button>
+        <button type="button" className="btn btn-ghost btn-full" onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError('') }}>
+          {mode === 'signin' ? 'New here? Create an account' : 'Already have an account? Sign in'}
+        </button>
+      </form>
       {error && <p className="note">{error}</p>}
     </Sheet>
   )
