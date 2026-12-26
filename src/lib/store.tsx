@@ -55,6 +55,7 @@ type Stash = {
   session: Session | null
   syncState: SyncState
   lastSynced?: number
+  syncError?: string
   addGroup: (name: string) => string
   renameGroup: (id: string, name: string) => void
   deleteGroup: (id: string) => void
@@ -73,6 +74,7 @@ export function StashProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [syncState, setSyncState] = useState<SyncState>('off')
   const [lastSynced, setLastSynced] = useState<number>()
+  const [syncError, setSyncError] = useState<string>()
   const loaded = useRef(false)
   const dataRef = useRef(data)
   useEffect(() => { dataRef.current = data }, [data])
@@ -124,22 +126,36 @@ export function StashProvider({ children }: { children: ReactNode }) {
       })
       setSyncState('synced')
       setLastSynced(Date.now())
-    } catch {
+      setSyncError(undefined)
+    } catch (e) {
       setSyncState('error')
+      setSyncError(e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e))
       dirty.current = true
     } finally {
       syncing.current = false
     }
   }, [session])
 
-  // Sync when you sign in, when the app opens, and when you come back to it
+  // Sync automatically: when you sign in, when the app opens, whenever you
+  // come back to it, and every 15 seconds while it's on screen. So changes
+  // from your other devices show up on their own, with nothing to tap.
   useEffect(() => {
     if (!ready) return
     if (!session) { setSyncState('off'); return }
     syncNow()
-    if (!Capacitor.isNativePlatform()) return
-    const sub = CapApp.addListener('resume', () => syncNow())
-    return () => { sub.then((s) => s.remove()) }
+    const onVisible = () => { if (document.visibilityState === 'visible') syncNow() }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', onVisible)
+    window.addEventListener('online', onVisible)
+    const every = window.setInterval(onVisible, 15000)
+    const sub = Capacitor.isNativePlatform() ? CapApp.addListener('resume', () => syncNow()) : null
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', onVisible)
+      window.removeEventListener('online', onVisible)
+      window.clearInterval(every)
+      sub?.then((s) => s.remove())
+    }
   }, [ready, session, syncNow])
 
   // Sync a moment after each change
@@ -198,10 +214,10 @@ export function StashProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
-      groups, links, lastGroupId: data.lastGroupId, ready, session, syncState, lastSynced,
+      groups, links, lastGroupId: data.lastGroupId, ready, session, syncState, lastSynced, syncError,
       addGroup, renameGroup, deleteGroup, addLink, updateLink, deleteLink, syncNow, signOut,
     }),
-    [groups, links, data.lastGroupId, ready, session, syncState, lastSynced, addGroup, renameGroup, deleteGroup, addLink, updateLink, deleteLink, syncNow, signOut],
+    [groups, links, data.lastGroupId, ready, session, syncState, lastSynced, syncError, addGroup, renameGroup, deleteGroup, addLink, updateLink, deleteLink, syncNow, signOut],
   )
   return <StashContext.Provider value={value}>{children}</StashContext.Provider>
 }

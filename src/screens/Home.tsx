@@ -5,9 +5,10 @@ import { useStash } from '../lib/store'
 import Thumb from '../components/Thumb'
 import NameSheet from '../components/NameSheet'
 import { syncEnabled } from '../lib/config'
+import { ago } from '../lib/time'
 
 export default function Home({ onAdd, onAccount }: { onAdd: () => void; onAccount: () => void }) {
-  const { groups, links, ready, addGroup, session, syncState } = useStash()
+  const { groups, links, ready, addGroup, session, syncState, lastSynced } = useStash()
   const [naming, setNaming] = useState(false)
 
   return (
@@ -15,7 +16,7 @@ export default function Home({ onAdd, onAccount }: { onAdd: () => void; onAccoun
       <header className="topbar">
         <span className="brand">studiOne</span>
         {syncEnabled && (
-          <button className="account-btn" onClick={onAccount} aria-label={session ? 'Your account' : 'Sign in'}>
+          <button className={`account-btn ${session ? '' : 'account-btn-out'}`} onClick={onAccount} aria-label={session ? 'Your account' : 'Sign in'}>
             {session ? (
               <>
                 <span className={`sync-dot sync-${syncState}`} />
@@ -30,6 +31,15 @@ export default function Home({ onAdd, onAccount }: { onAdd: () => void; onAccoun
         <h1>Stash</h1>
         <p className="muted">{links.length === 1 ? '1 saved link' : `${links.length} saved links`}</p>
       </div>
+
+      {syncEnabled && ready && session && (
+        <button className="hint hint-btn hint-status" onClick={onAccount}>
+          <span className={`status-dot sync-${syncState}`} />
+          {syncState === 'syncing' ? 'Backing up your links…'
+            : syncState === 'error' ? "Couldn't back up just now. It keeps trying on its own."
+            : <>All {links.length} {links.length === 1 ? 'link' : 'links'} backed up and synced <span className="muted">· {ago(lastSynced)}</span></>}
+        </button>
+      )}
 
       {syncEnabled && ready && !session && links.length > 0 && (
         <button className="hint hint-btn" onClick={onAccount}>

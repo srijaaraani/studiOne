@@ -16,7 +16,10 @@
   --danger: #e07a6f;
   --ok: #8fd1b0;
 
-  --accent: linear-gradient(135deg, #b8d0de 0%, #7394ac 100%);
+  --accent: #f0f5f7;      /* main buttons: soft white */
+  --glass: rgba(30, 46, 62, 0.55);        /* blue-tinted frosted cards */
+  --glass-strong: rgba(26, 40, 54, 0.82);
+  --glass-line: rgba(184, 208, 222, 0.12);
   --radius: 22px;
   --radius-sm: 14px;
   --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -27,12 +30,26 @@
 }
 
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; background: var(--bg); }
+html { background: var(--bg); }
+body { margin: 0; background: transparent; }
 body {
   color: var(--text); font: 15px/1.55 var(--font); -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
-  background: radial-gradient(120% 60% at 0% 0%, var(--bg-glow) 0%, var(--bg) 60%) fixed, var(--bg);
   min-height: 100vh;
+}
+/* Soft blue glows behind everything, so the frosted cards have something to blur */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 0% 0%, #22405a 0%, transparent 70%),
+    radial-gradient(50% 35% at 100% 45%, #1c3247 0%, transparent 70%),
+    radial-gradient(70% 40% at 20% 100%, #18293a 0%, transparent 70%),
+    var(--bg);
+}
+/* Film grain over the background */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 h1, h2, p { margin: 0; }
 a { color: inherit; text-decoration: none; }
@@ -46,7 +63,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Screens */
 .screen { max-width: 640px; margin: 0 auto; padding: calc(8px + var(--top)) 18px calc(110px + var(--bottom)); min-height: 100vh; }
 .topbar { display: flex; align-items: center; justify-content: space-between; height: 56px; }
-.brand { font-weight: 600; color: var(--ice); letter-spacing: -0.01em; font-size: 1.05rem; }
+.brand { font-weight: 600; color: var(--text); letter-spacing: -0.01em; font-size: 1.05rem; }
 .screen-head { margin: 12px 0 22px; animation: rise 0.5s var(--ease) both; }
 .screen-head h1 { color: var(--text); font-size: 2.1rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
 .screen-head .muted { margin-top: 2px; }
@@ -57,7 +74,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .icon-btn:active { background: var(--surface-2); }
 .icon-sm { width: 36px; height: 36px; font-size: 1.15rem; color: var(--muted); }
 .hint {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
   padding: 16px 18px; margin-bottom: 18px; font-size: 0.9rem; color: var(--muted);
   animation: rise 0.5s var(--ease) 0.05s both;
 }
@@ -67,7 +85,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .group-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .group-card, .link-card {
   display: flex; flex-direction: column; text-align: left;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 8px 12px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 8px 8px 12px;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
   transition: transform 0.25s var(--ease), border-color 0.25s var(--ease);
   animation: rise 0.55s var(--ease) both;
 }
@@ -76,7 +95,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .group-grid > :nth-child(4), .link-grid > :nth-child(4) { animation-delay: 0.15s; }
 .group-grid > :nth-child(n+5), .link-grid > :nth-child(n+5) { animation-delay: 0.2s; }
 .group-card:active, .link-card:active { transform: scale(0.97); }
-@media (hover: hover) { .group-card:hover, .link-card:hover { border-color: var(--steel); } }
+@media (hover: hover) { .group-card:hover, .link-card:hover { border-color: rgba(184, 208, 222, 0.3); } }
 .group-name { font-weight: 500; color: var(--text); margin: 10px 6px 0; line-height: 1.3; }
 .group-card .small { margin: 2px 6px 0; }
 .mosaic { aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; display: grid; gap: 2px; background: var(--line); }
@@ -129,7 +148,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   position: fixed; right: 20px; bottom: calc(24px + var(--bottom));
   width: 60px; height: 60px; border-radius: 20px;
   background: var(--accent); color: var(--bg); font-size: 1.8rem; line-height: 1;
-  box-shadow: 0 14px 30px -10px rgba(115, 148, 172, 0.55);
+  box-shadow: 0 14px 30px -10px rgba(240, 245, 247, 0.35);
   transition: transform 0.25s var(--ease);
   animation: pop 0.5s var(--ease) 0.2s both;
 }
@@ -137,12 +156,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* Bottom sheets */
 .sheet-backdrop {
-  position: fixed; inset: 0; z-index: 10; background: rgba(5, 10, 15, 0.7);
+  position: fixed; inset: 0; z-index: 10; background: rgba(5, 10, 15, 0.55);
   display: flex; align-items: flex-end; justify-content: center; animation: fade 0.25s var(--ease);
 }
 .sheet {
   width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
-  background: var(--surface); border: 1px solid var(--line); border-bottom: 0;
+  background: var(--glass-strong); border: 1px solid var(--glass-line); border-bottom: 0;
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
   border-radius: 28px 28px 0 0;
   padding: 8px 20px calc(24px + var(--bottom));
   animation: slide 0.4s var(--ease);
@@ -193,15 +213,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Account and backup */
 .account-btn {
   position: relative; min-width: 40px; height: 40px; padding: 0 16px; border-radius: 999px;
-  background: var(--surface); border: 1px solid var(--line);
+  background: var(--glass); border: 1px solid var(--glass-line);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
   color: var(--ice); font-weight: 500; font-size: 0.85rem;
 }
+.account-btn-out { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 600; }
 .sync-dot { position: absolute; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--bg); }
 .sync-synced { background: var(--ok); }
 .sync-syncing { background: var(--blue); animation: pulse 1.2s ease-in-out infinite; }
 .sync-error { background: var(--danger); }
 .sync-off { display: none; }
 .hint-btn { display: block; width: 100%; text-align: left; }
+.hint-status { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.status-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 4px rgba(143, 209, 176, 0.15); }
+.status-dot.sync-off { display: none; }
 .account-email { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .input-top { margin-top: 14px; }
 .code-input { letter-spacing: 0.3em; font-size: 1.3rem; text-align: center; }

@@ -5,17 +5,10 @@ import { useState } from 'react'
 import Sheet from './Sheet'
 import { useStash } from '../lib/store'
 import { supabase } from '../lib/supabase'
-
-function ago(ms?: number) {
-  if (!ms) return 'not yet'
-  const s = Math.round((Date.now() - ms) / 1000)
-  if (s < 60) return 'just now'
-  const m = Math.round(s / 60)
-  return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`
-}
+import { ago } from '../lib/time'
 
 export default function AccountSheet({ onClose, toast, startWith = 'signin' }: { onClose: () => void; toast: (m: string) => void; startWith?: 'signin' | 'signup' }) {
-  const { session, syncState, lastSynced, syncNow, signOut, links } = useStash()
+  const { session, syncState, lastSynced, syncError, signOut, links } = useStash()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [mode, setMode] = useState<'signin' | 'signup'>(startWith)
@@ -51,15 +44,15 @@ export default function AccountSheet({ onClose, toast, startWith = 'signin' }: {
   if (session) {
     const status =
       syncState === 'syncing' ? 'Syncing…'
-      : syncState === 'error' ? "Couldn't sync. It'll try again when you're online."
-      : `Backed up ${ago(lastSynced)}`
+      : syncState === 'error' ? "Couldn't back up just now. It keeps trying on its own."
+      : `All ${links.length} links backed up ${ago(lastSynced)}. Syncs on its own.`
     return (
       <Sheet title="Your account" onClose={onClose}>
         <p className="account-email">{session.user.email}</p>
         <p className={`muted small ${syncState === 'error' ? 'danger' : ''}`}>{status}</p>
+        {syncState === 'error' && syncError && <p className="small muted">Details: {syncError}</p>}
         {!confirmOut ? (
           <>
-            <button className="btn btn-primary btn-full" disabled={syncState === 'syncing'} onClick={() => syncNow()}>Sync now</button>
             <button className="btn btn-ghost btn-full" onClick={() => setConfirmOut(true)}>Sign out</button>
           </>
         ) : (
