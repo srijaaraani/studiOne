@@ -1,15 +1,31 @@
 // The home screen: all your Stash groups.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useStash } from '../lib/store'
+import { useStash, type Group, type LinkItem } from '../lib/store'
+import { useLongPress } from '../hooks/useLongPress'
+import GroupActions from '../components/GroupActions'
 import Thumb from '../components/Thumb'
 import NameSheet from '../components/NameSheet'
 import { syncEnabled } from '../lib/config'
 import { ago } from '../lib/time'
 
-export default function Home({ onAdd, onAccount }: { onAdd: () => void; onAccount: () => void }) {
+function GroupCard({ group, count, covers, onOptions }: { group: Group; count: number; covers: LinkItem[]; onOptions: () => void }) {
+  const hold = useLongPress(onOptions)
+  return (
+    <Link to={`/g/${group.id}`} className="group-card" {...hold} draggable={false}>
+      <div className={`mosaic mosaic-${Math.max(covers.length, 1)}`}>
+        {covers.length === 0 ? <div className="mosaic-empty" /> : covers.map((l) => <Thumb key={l.id} image={l.image} site={l.site} />)}
+      </div>
+      <p className="group-name">{group.name}</p>
+      <p className="muted small">{count} {count === 1 ? 'link' : 'links'}</p>
+    </Link>
+  )
+}
+
+export default function Home({ onAdd, onAccount, toast }: { onAdd: () => void; onAccount: () => void; toast: (m: string) => void }) {
   const { groups, links, ready, addGroup, session, syncState, lastSynced } = useStash()
   const [naming, setNaming] = useState(false)
+  const [options, setOptions] = useState<Group | null>(null)
 
   return (
     <div className="screen">
@@ -56,16 +72,7 @@ export default function Home({ onAdd, onAccount }: { onAdd: () => void; onAccoun
       <div className="group-grid">
         {groups.map((g) => {
           const inGroup = links.filter((l) => l.groupId === g.id)
-          const covers = inGroup.slice(0, 4)
-          return (
-            <Link key={g.id} to={`/g/${g.id}`} className="group-card">
-              <div className={`mosaic mosaic-${Math.max(covers.length, 1)}`}>
-                {covers.length === 0 ? <div className="mosaic-empty" /> : covers.map((l) => <Thumb key={l.id} image={l.image} site={l.site} />)}
-              </div>
-              <p className="group-name">{g.name}</p>
-              <p className="muted small">{inGroup.length} {inGroup.length === 1 ? 'link' : 'links'}</p>
-            </Link>
-          )
+          return <GroupCard key={g.id} group={g} count={inGroup.length} covers={inGroup.slice(0, 4)} onOptions={() => setOptions(g)} />
         })}
         <button className="group-card group-new" type="button" onClick={() => setNaming(true)}>
           <span className="plus-circle">+</span>
@@ -74,6 +81,8 @@ export default function Home({ onAdd, onAccount }: { onAdd: () => void; onAccoun
       </div>
 
       <button className="fab" type="button" aria-label="Add a link" onClick={onAdd}>+</button>
+
+      {options && <GroupActions group={options} toast={toast} onClose={() => setOptions(null)} />}
 
       {naming && (
         <NameSheet title="New group" action="Create" onClose={() => setNaming(false)}

@@ -113,9 +113,9 @@ function Shell() {
   return (
     <>
       <Routes>
-        <Route path="/" element={<Home onAdd={add} onAccount={() => setAccount('signin')} />} />
+        <Route path="/" element={<Home onAdd={add} onAccount={() => setAccount('signin')} toast={toast} />} />
         <Route path="/g/:id" element={<GroupScreen onAdd={add} toast={toast} />} />
-        <Route path="*" element={<Home onAdd={add} onAccount={() => setAccount('signin')} />} />
+        <Route path="*" element={<Home onAdd={add} onAccount={() => setAccount('signin')} toast={toast} />} />
       </Routes>
       {save && (
         <SaveSheet

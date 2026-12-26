@@ -243,3 +243,39 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
 @keyframes pulse { 50% { opacity: 0.4; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Press and hold: don't select text or show the phone's own menu */
+.group-card, .link-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.group-card img, .link-card img { -webkit-user-drag: none; pointer-events: none; }
+
+/* Bigger back arrow */
+.back-btn { width: 48px; height: 48px; margin-left: -8px; }
+
+/* Icon actions in the options sheets */
+.action-preview { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.action-thumb { width: 52px; height: 52px; flex: none; font-size: 1.1rem; }
+.action-row { display: flex; gap: 14px; margin: 18px 0 6px; flex-wrap: wrap; }
+.action {
+  position: relative; width: 58px; height: 58px; border-radius: 20px; display: grid; place-items: center;
+  background: var(--surface-2); border: 1px solid var(--glass-line); color: var(--text);
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+  animation: pop 0.35s var(--ease) both;
+}
+.action:nth-child(2) { animation-delay: 0.04s; }
+.action:nth-child(3) { animation-delay: 0.08s; }
+.action:nth-child(4) { animation-delay: 0.12s; }
+.action:active { transform: scale(0.92); }
+.action-danger { color: var(--danger); }
+/* The name of each icon, shown on hover (computers) or keyboard focus */
+.action::after {
+  content: attr(data-label); position: absolute; bottom: calc(100% + 10px); left: 50%;
+  transform: translate(-50%, 4px); opacity: 0; pointer-events: none; white-space: nowrap;
+  background: var(--text); color: var(--bg); font-size: 0.75rem; font-weight: 500;
+  padding: 5px 10px; border-radius: 999px; transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+@media (hover: hover) {
+  .action:hover { background: var(--steel); border-color: rgba(184, 208, 222, 0.25); }
+  .action:hover::after { opacity: 1; transform: translate(-50%, 0); }
+}
+.action:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+.list-btn-new { display: flex; align-items: center; gap: 8px; color: var(--ice); font-weight: 500; }
