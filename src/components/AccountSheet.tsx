@@ -14,11 +14,11 @@ function ago(ms?: number) {
   return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`
 }
 
-export default function AccountSheet({ onClose, toast }: { onClose: () => void; toast: (m: string) => void }) {
+export default function AccountSheet({ onClose, toast, startWith = 'signin' }: { onClose: () => void; toast: (m: string) => void; startWith?: 'signin' | 'signup' }) {
   const { session, syncState, lastSynced, syncNow, signOut, links } = useStash()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin')
+  const [mode, setMode] = useState<'signin' | 'signup'>(startWith)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [confirmOut, setConfirmOut] = useState(false)

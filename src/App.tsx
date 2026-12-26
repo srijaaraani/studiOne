@@ -11,14 +11,38 @@ import Home from './screens/Home'
 import GroupScreen from './screens/GroupScreen'
 import SaveSheet from './components/SaveSheet'
 import AccountSheet from './components/AccountSheet'
+import SignupPrompt, { FIRST_PROMPT_AT, SECOND_PROMPT_AFTER } from './components/SignupPrompt'
+import { Preferences } from '@capacitor/preferences'
+import { syncEnabled } from './lib/config'
 
 type SaveState = { shared?: SharedData; fromShare: boolean } | null
 
 function Shell() {
   const nav = useNavigate()
-  const { ready, links, updateLink } = useStash()
+  const { ready, links, updateLink, session } = useStash()
   const [save, setSave] = useState<SaveState>(null)
-  const [account, setAccount] = useState(false)
+  const [account, setAccount] = useState<false | 'signin' | 'signup'>(false)
+  const [prompt, setPrompt] = useState(false)
+  const promptsShown = useRef<number[] | null>(null)   // link counts when the prompt was shown
+
+  // Remember when the sign-up prompt was shown, across app restarts
+  useEffect(() => {
+    Preferences.get({ key: 'signup-prompt' })
+      .then(({ value }) => { promptsShown.current = value ? (JSON.parse(value) as number[]) : [] })
+      .catch(() => { promptsShown.current = [] })
+  }, [])
+
+  // Lazy registration: offer an account at 3 links, once more ~10 links later
+  useEffect(() => {
+    const shown = promptsShown.current
+    if (!ready || !syncEnabled || session || !shown || save || account) return
+    const n = links.length
+    const due = shown.length === 0 ? n >= FIRST_PROMPT_AT : shown.length === 1 && n >= shown[0] + SECOND_PROMPT_AFTER
+    if (!due) return
+    promptsShown.current = [...shown, n]
+    Preferences.set({ key: 'signup-prompt', value: JSON.stringify(promptsShown.current) })
+    setPrompt(true)
+  }, [ready, session, links.length, save, account])
   const [toastMsg, setToastMsg] = useState('')
   const toastTimer = useRef<number | undefined>(undefined)
 
@@ -54,11 +78,12 @@ function Shell() {
     const sub = CapApp.addListener('backButton', ({ canGoBack }) => {
       if (save) setSave(null)
       else if (account) setAccount(false)
+      else if (prompt) setPrompt(false)
       else if (canGoBack) nav(-1)
       else CapApp.exitApp()
     })
     return () => { sub.then((s) => s.remove()) }
-  }, [save, account, nav])
+  }, [save, account, prompt, nav])
 
   // Try again for thumbnails that never loaded (for example, saved while offline)
   useEffect(() => {
@@ -84,9 +109,9 @@ function Shell() {
   return (
     <>
       <Routes>
-        <Route path="/" element={<Home onAdd={add} onAccount={() => setAccount(true)} />} />
+        <Route path="/" element={<Home onAdd={add} onAccount={() => setAccount('signin')} />} />
         <Route path="/g/:id" element={<GroupScreen onAdd={add} toast={toast} />} />
-        <Route path="*" element={<Home onAdd={add} onAccount={() => setAccount(true)} />} />
+        <Route path="*" element={<Home onAdd={add} onAccount={() => setAccount('signin')} />} />
       </Routes>
       {save && (
         <SaveSheet
@@ -96,7 +121,12 @@ function Shell() {
           onSaved={onSaved}
         />
       )}
-      {account && <AccountSheet onClose={() => setAccount(false)} toast={toast} />}
+      {prompt && !save && (
+        <SignupPrompt count={links.length}
+          onCreate={() => { setPrompt(false); setAccount('signup') }}
+          onLater={() => setPrompt(false)} />
+      )}
+      {account && <AccountSheet startWith={account} onClose={() => setAccount(false)} toast={toast} />}
       <div className={`toast ${toastMsg ? 'toast-on' : ''}`} role="status">{toastMsg}</div>
     </>
   )
