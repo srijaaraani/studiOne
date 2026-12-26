@@ -5,7 +5,6 @@ import { useState } from 'react'
 import Sheet from './Sheet'
 import { useStash } from '../lib/store'
 import { supabase } from '../lib/supabase'
-import { ago } from '../lib/time'
 
 export default function AccountSheet({ onClose, toast, startWith = 'signin' }: { onClose: () => void; toast: (m: string) => void; startWith?: 'signin' | 'signup' }) {
   const { session, syncState, lastSynced, syncError, signOut, links } = useStash()
@@ -42,10 +41,10 @@ export default function AccountSheet({ onClose, toast, startWith = 'signin' }: {
   }
 
   if (session) {
-    const status =
-      syncState === 'syncing' ? 'Syncing…'
-      : syncState === 'error' ? "Couldn't back up just now. It keeps trying on its own."
-      : `All ${links.length} links backed up ${ago(lastSynced)}. Syncs on its own.`
+    const when = lastSynced
+      ? new Date(lastSynced).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+      : 'not yet'
+    const status = syncState === 'error' ? "Couldn't back up just now. It keeps trying on its own." : `Latest backup sync: ${when}`
     return (
       <Sheet title="Your account" onClose={onClose}>
         <p className="account-email">{session.user.email}</p>

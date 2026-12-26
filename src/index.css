@@ -254,7 +254,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Icon actions in the options sheets */
 .action-preview { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
 .action-thumb { width: 52px; height: 52px; flex: none; font-size: 1.1rem; }
-.action-row { display: flex; gap: 14px; margin: 18px 0 6px; flex-wrap: wrap; }
+.action-row { display: flex; justify-content: center; gap: 14px; margin: 18px 0 6px; flex-wrap: wrap; }
 .action {
   position: relative; width: 58px; height: 58px; border-radius: 20px; display: grid; place-items: center;
   background: var(--surface-2); border: 1px solid var(--glass-line); color: var(--text);
