@@ -31,7 +31,7 @@ export type Preview = { title?: string; image?: string }
 export async function fetchPreview(url: string): Promise<Preview> {
   const out: Preview = {}
   const yt = youtubeId(url)
-  if (yt) out.image = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`
+  if (yt) out.image = `https://i.ytimg.com/vi/${yt}/hq720.jpg`
   if (!Capacitor.isNativePlatform()) {
     // Browsers can't read other sites, so ask our small Vercel function instead
     try {
