@@ -75,3 +75,11 @@ export function openLink(url: string) {
   if (Capacitor.isNativePlatform()) window.location.href = url // Android opens it in the right app
   else window.open(url, '_blank', 'noopener')
 }
+
+// Some sites send titles with HTML codes like &#039; in place of an
+// apostrophe. This turns them back into the real characters.
+export const cleanTitle = (s?: string) => s
+  ?.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+  .replace(/&amp;/g, '&')

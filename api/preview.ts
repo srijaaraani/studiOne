@@ -19,7 +19,11 @@ export default async function handler(req: { query: { url?: string } }, res: {
       const tag = html.match(re)?.[0]
       return tag?.match(/content=["']([^"']*)["']/i)?.[1]
     }
-    const decode = (s?: string) => s?.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    const decode = (s?: string) => s
+      ?.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+      .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+      .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
     const title = decode(meta('og:title') ?? meta('twitter:title') ?? html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1])?.trim()
     const img = decode(meta('og:image') ?? meta('twitter:image'))
     const image = img ? new URL(img, r.url || url).href : undefined

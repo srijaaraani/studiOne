@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStash, type LinkItem } from '../lib/store'
-import { openLink } from '../lib/links'
+import { cleanTitle, openLink } from '../lib/links'
 import { useLongPress } from '../hooks/useLongPress'
 import Thumb from '../components/Thumb'
 import Sheet from '../components/Sheet'
@@ -22,7 +22,7 @@ function LinkCard({ link, selecting, selected, onOptions, onToggle }: {
     <article className={`link-card ${selected ? 'is-selected' : ''}`} {...hold}>
       <button className="link-open" onClick={() => (selecting ? onToggle() : openLink(link.url))}>
         <Thumb image={link.image} site={link.site} className="link-thumb" whole />
-        <span className="link-title">{link.title || link.site}</span>
+        <span className="link-title">{cleanTitle(link.title) || link.site}</span>
       </button>
       {selecting && <span className={`check ${selected ? 'check-on' : ''}`}>{selected && <IconCheck width={14} height={14} />}</span>}
       <div className="link-foot">

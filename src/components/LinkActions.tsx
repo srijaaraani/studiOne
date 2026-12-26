@@ -7,7 +7,7 @@ import ActionRow from './ActionRow'
 import Thumb from './Thumb'
 import { IconCopy, IconMove, IconOpen, IconSelect, IconTrash } from './icons'
 import { useStash, type LinkItem } from '../lib/store'
-import { openLink } from '../lib/links'
+import { cleanTitle, openLink } from '../lib/links'
 
 export default function LinkActions({ link, onClose, onSelectMany, toast }: {
   link: LinkItem; onClose: () => void; onSelectMany?: () => void; toast: (m: string) => void
@@ -20,7 +20,7 @@ export default function LinkActions({ link, onClose, onSelectMany, toast }: {
       onPick={(groupId, name) => { updateLink(link.id, { groupId }); toast(`Moved to ${name}`); onClose() }} />
   }
   return (
-    <Sheet title={link.title || link.site} onClose={onClose}>
+    <Sheet title={cleanTitle(link.title) || link.site} onClose={onClose}>
       <div className="action-preview">
         <Thumb image={link.image} site={link.site} className="action-thumb" />
         <p className="muted small">{link.site}</p>
