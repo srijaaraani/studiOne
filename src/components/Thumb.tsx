@@ -18,7 +18,7 @@ export default function Thumb({ image, site, className = '' }: { image?: string;
   // When the wide picture doesn't exist, YouTube sends a tiny grey
   // placeholder instead of an error, so treat that as missing too.
   const onLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    if (src?.endsWith('/hq720.jpg') && e.currentTarget.naturalWidth <= 120) onError()
+    if (src?.includes('i.ytimg.com/') && e.currentTarget.naturalWidth <= 120) onError()
   }
   if (src && !broken) {
     return <img className={`thumb ${className}`} src={src} alt="" loading="lazy" onLoad={onLoad} onError={onError} />
