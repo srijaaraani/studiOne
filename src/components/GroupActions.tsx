@@ -4,11 +4,11 @@ import { useState } from 'react'
 import Sheet from './Sheet'
 import NameSheet from './NameSheet'
 import ActionRow from './ActionRow'
-import { IconEdit, IconTrash } from './icons'
+import { IconEdit, IconSelect, IconTrash } from './icons'
 import { useStash, type Group } from '../lib/store'
 
-export default function GroupActions({ group, onClose, onDeleted, toast }: {
-  group: Group; onClose: () => void; onDeleted?: () => void; toast: (m: string) => void
+export default function GroupActions({ group, onClose, onDeleted, onSelectMany, toast }: {
+  group: Group; onClose: () => void; onDeleted?: () => void; onSelectMany?: () => void; toast: (m: string) => void
 }) {
   const { links, renameGroup, deleteGroup } = useStash()
   const [step, setStep] = useState<'menu' | 'rename' | 'delete'>('menu')
@@ -33,6 +33,7 @@ export default function GroupActions({ group, onClose, onDeleted, toast }: {
       <ActionRow actions={[
         { label: 'Rename group', icon: <IconEdit />, onClick: () => setStep('rename') },
         { label: 'Delete group', icon: <IconTrash />, onClick: () => setStep('delete'), danger: true },
+        ...(onSelectMany ? [{ label: 'Select multiple', icon: <IconSelect />, onClick: () => { onClose(); onSelectMany() } }] : []),
       ]} />
     </Sheet>
   )

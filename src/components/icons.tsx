@@ -30,3 +30,12 @@ export const IconMore = (p: SVGProps<SVGSVGElement>) => (
 export const IconPlus = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base({ strokeWidth: 2, ...p })}><path d="M12 5v14M5 12h14" /></svg>
 )
+export const IconSelect = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><path d="M8 12.5l3 3 5-6" /></svg>
+)
+export const IconCheck = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base({ strokeWidth: 2.6, ...p })}><path d="M6 12.5l4 4 8-9" /></svg>
+)
+export const IconClose = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base({ strokeWidth: 2, ...p })}><path d="M6 6l12 12M18 6L6 18" /></svg>
+)
