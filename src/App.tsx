@@ -2,7 +2,7 @@
 // and listening for links shared from other apps.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Routes, Route, useNavigate } from 'react-router-dom'
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
 import { StashProvider, useStash } from './lib/store'
 import { ShareIn, type SharedData } from './lib/shareIn'
@@ -73,6 +73,11 @@ function Shell() {
     window.history.replaceState(null, '', window.location.pathname + window.location.hash)
   }, [ready])
 
+  // Light status bar icons on the dark background
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => {})
+  }, [])
+
   // Android back button: close the sheet, go back, or leave the app
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
@@ -95,12 +100,10 @@ function Shell() {
     })
   }, [ready, links, updateLink])
 
+  // After saving, studiOne stays open (you asked for that), showing the toast
   function onSaved(groupName: string) {
-    const fromShare = save?.fromShare
     setSave(null)
     toast(`Saved to ${groupName}`)
-    // After saving from another app, hop back to that app
-    if (fromShare) window.setTimeout(() => ShareIn.finish().catch(() => {}), 900)
   }
 
   const add = () => setSave({ fromShare: false })
