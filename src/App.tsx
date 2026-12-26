@@ -10,6 +10,7 @@ import { fetchPreview } from './lib/links'
 import Home from './screens/Home'
 import GroupScreen from './screens/GroupScreen'
 import SaveSheet from './components/SaveSheet'
+import AccountSheet from './components/AccountSheet'
 
 type SaveState = { shared?: SharedData; fromShare: boolean } | null
 
@@ -17,6 +18,7 @@ function Shell() {
   const nav = useNavigate()
   const { ready, links, updateLink } = useStash()
   const [save, setSave] = useState<SaveState>(null)
+  const [account, setAccount] = useState(false)
   const [toastMsg, setToastMsg] = useState('')
   const toastTimer = useRef<number | undefined>(undefined)
 
@@ -40,11 +42,12 @@ function Shell() {
     if (!Capacitor.isNativePlatform()) return
     const sub = CapApp.addListener('backButton', ({ canGoBack }) => {
       if (save) setSave(null)
+      else if (account) setAccount(false)
       else if (canGoBack) nav(-1)
       else CapApp.exitApp()
     })
     return () => { sub.then((s) => s.remove()) }
-  }, [save, nav])
+  }, [save, account, nav])
 
   // Try again for thumbnails that never loaded (for example, saved while offline)
   useEffect(() => {
@@ -70,9 +73,9 @@ function Shell() {
   return (
     <>
       <Routes>
-        <Route path="/" element={<Home onAdd={add} />} />
+        <Route path="/" element={<Home onAdd={add} onAccount={() => setAccount(true)} />} />
         <Route path="/g/:id" element={<GroupScreen onAdd={add} toast={toast} />} />
-        <Route path="*" element={<Home onAdd={add} />} />
+        <Route path="*" element={<Home onAdd={add} onAccount={() => setAccount(true)} />} />
       </Routes>
       {save && (
         <SaveSheet
@@ -82,6 +85,7 @@ function Shell() {
           onSaved={onSaved}
         />
       )}
+      {account && <AccountSheet onClose={() => setAccount(false)} toast={toast} />}
       <div className={`toast ${toastMsg ? 'toast-on' : ''}`} role="status">{toastMsg}</div>
     </>
   )

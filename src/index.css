@@ -164,3 +164,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @keyframes rise { from { transform: translateY(40px); opacity: 0.6; } }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Account and backup */
+.account-btn {
+  position: relative; min-width: 40px; height: 40px; padding: 0 14px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line);
+  color: var(--navy); font-weight: 600; font-size: 0.9rem;
+}
+.sync-dot { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--cream); }
+.sync-synced { background: #6f9a72; }
+.sync-syncing { background: var(--pastel); }
+.sync-error { background: var(--danger); }
+.sync-off { display: none; }
+.hint-btn { display: block; width: 100%; text-align: left; }
+.account-email { font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+.input-top { margin-top: 14px; }
+.code-input { letter-spacing: 0.3em; font-size: 1.3rem; text-align: center; }

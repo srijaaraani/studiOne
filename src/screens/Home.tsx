@@ -4,21 +4,38 @@ import { Link } from 'react-router-dom'
 import { useStash } from '../lib/store'
 import Thumb from '../components/Thumb'
 import NameSheet from '../components/NameSheet'
+import { syncEnabled } from '../lib/config'
 
-export default function Home({ onAdd }: { onAdd: () => void }) {
-  const { groups, links, ready, addGroup } = useStash()
+export default function Home({ onAdd, onAccount }: { onAdd: () => void; onAccount: () => void }) {
+  const { groups, links, ready, addGroup, session, syncState } = useStash()
   const [naming, setNaming] = useState(false)
 
   return (
     <div className="screen">
       <header className="topbar">
         <span className="brand">studiOne</span>
+        {syncEnabled && (
+          <button className="account-btn" onClick={onAccount} aria-label={session ? 'Your account' : 'Sign in'}>
+            {session ? (
+              <>
+                <span className={`sync-dot sync-${syncState}`} />
+                {(session.user.email ?? '?').charAt(0).toUpperCase()}
+              </>
+            ) : 'Sign in'}
+          </button>
+        )}
       </header>
 
       <div className="screen-head">
         <h1>Stash</h1>
         <p className="muted">{links.length === 1 ? '1 saved link' : `${links.length} saved links`}</p>
       </div>
+
+      {syncEnabled && ready && !session && links.length > 0 && (
+        <button className="hint hint-btn" onClick={onAccount}>
+          Your links are only on this phone. <b>Sign in to back them up.</b>
+        </button>
+      )}
 
       {ready && links.length === 0 && (
         <div className="hint">
