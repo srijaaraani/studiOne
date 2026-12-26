@@ -26,7 +26,7 @@ function LinkCard({ link, selecting, selected, onOptions, onToggle }: {
       </button>
       {selecting && <span className={`check ${selected ? 'check-on' : ''}`}>{selected && <IconCheck width={14} height={14} />}</span>}
       <div className="link-foot">
-        <span className="muted small">{link.site}</span>
+        <span className="muted small">{link.site.split('.').flatMap((part, i) => (i ? [<wbr key={i} />, '.' + part] : [part]))}</span>
         {!selecting && <button className="icon-btn icon-sm" aria-label="Link options" onClick={onOptions}><IconMore width={18} height={18} /></button>}
       </div>
     </article>
