@@ -21,7 +21,7 @@ function LinkCard({ link, selecting, selected, onOptions, onToggle }: {
   return (
     <article className={`link-card ${selected ? 'is-selected' : ''}`} {...hold}>
       <button className="link-open" onClick={() => (selecting ? onToggle() : openLink(link.url))}>
-        <Thumb image={link.image} site={link.site} className="link-thumb" />
+        <Thumb image={link.image} site={link.site} className="link-thumb" whole />
         <span className="link-title">{link.title || link.site}</span>
       </button>
       {selecting && <span className={`check ${selected ? 'check-on' : ''}`}>{selected && <IconCheck width={14} height={14} />}</span>}

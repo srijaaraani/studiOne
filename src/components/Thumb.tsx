@@ -8,7 +8,10 @@ const tints = ['tint-a', 'tint-b', 'tint-c']
 // wide 16:9 version, and a smaller wide one if that doesn't exist.
 const wide = (url?: string) => url?.replace(/\/hqdefault\.jpg$/, '/hq720.jpg')
 
-export default function Thumb({ image, site, className = '' }: { image?: string; site: string; className?: string }) {
+// whole: show the entire picture in its own shape, never cropped. Any
+// space left around it is filled with a soft blurred copy of the same
+// picture, so there are no black bars.
+export default function Thumb({ image, site, className = '', whole = false }: { image?: string; site: string; className?: string; whole?: boolean }) {
   const [src, setSrc] = useState(wide(image))
   const [broken, setBroken] = useState(false)
   const onError = () => {
@@ -19,6 +22,14 @@ export default function Thumb({ image, site, className = '' }: { image?: string;
   // placeholder instead of an error, so treat that as missing too.
   const onLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
     if (src?.includes('i.ytimg.com/') && e.currentTarget.naturalWidth <= 120) onError()
+  }
+  if (src && !broken && whole) {
+    return (
+      <div className={`thumb thumb-whole ${className}`}>
+        <img className="thumb-blur" src={src} alt="" aria-hidden="true" loading="lazy" />
+        <img className="thumb-pic" src={src} alt="" loading="lazy" onLoad={onLoad} onError={onError} />
+      </div>
+    )
   }
   if (src && !broken) {
     return <img className={`thumb ${className}`} src={src} alt="" loading="lazy" onLoad={onLoad} onError={onError} />
