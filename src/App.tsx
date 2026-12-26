@@ -37,6 +37,17 @@ function Shell() {
     return () => { sub.then((s) => s.remove()) }
   }, [ready])
 
+  // On a computer: links shared to the installed studiOne app (Windows share menu)
+  // arrive in the address, like /?share_url=...
+  useEffect(() => {
+    if (!ready || Capacitor.isNativePlatform()) return
+    const q = new URLSearchParams(window.location.search)
+    const text = [q.get('share_url'), q.get('share_text')].filter(Boolean).join(' ')
+    if (!text) return
+    setSave({ shared: { text, subject: q.get('share_title') ?? undefined }, fromShare: false })
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash)
+  }, [ready])
+
   // Android back button: close the sheet, go back, or leave the app
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return

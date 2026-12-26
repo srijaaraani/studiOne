@@ -32,7 +32,18 @@ export async function fetchPreview(url: string): Promise<Preview> {
   const out: Preview = {}
   const yt = youtubeId(url)
   if (yt) out.image = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`
-  if (!Capacitor.isNativePlatform()) return out // browsers block reading other sites
+  if (!Capacitor.isNativePlatform()) {
+    // Browsers can't read other sites, so ask our small Vercel function instead
+    try {
+      const r = await fetch(`/api/preview?url=${encodeURIComponent(url)}`)
+      if (r.ok) {
+        const p = (await r.json()) as Preview
+        if (p.title) out.title = p.title
+        if (p.image && !out.image) out.image = p.image
+      }
+    } catch { /* no preview is fine */ }
+    return out
+  }
 
   try {
     const res = await CapacitorHttp.get({
