@@ -11,6 +11,7 @@ import Home from './screens/Home'
 import GroupScreen from './screens/GroupScreen'
 import SaveSheet from './components/SaveSheet'
 import AccountSheet from './components/AccountSheet'
+import UpdatedNote from './components/UpdatedNote'
 import SignupPrompt, { FIRST_PROMPT_AT, SECOND_PROMPT_AFTER } from './components/SignupPrompt'
 import { Preferences } from '@capacitor/preferences'
 import { syncEnabled } from './lib/config'
@@ -121,6 +122,7 @@ function Shell() {
           onSaved={onSaved}
         />
       )}
+      <UpdatedNote hidden={!!save || prompt || !!account} />
       {prompt && !save && (
         <SignupPrompt count={links.length}
           onCreate={() => { setPrompt(false); setAccount('signup') }}
