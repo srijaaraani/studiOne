@@ -36,12 +36,13 @@ export default function AccountSheet({ onClose, toast }: { onClose: () => void; 
     const creds = { email: email.trim(), password }
     const { data, error } = mode === 'signin'
       ? await supabase!.auth.signInWithPassword(creds)
-      : await supabase!.auth.signUp(creds)
+      : await supabase!.auth.signUp({ ...creds, options: { emailRedirectTo: 'https://studio-won.vercel.app' } })
     setBusy(false)
     if (error) {
       setError(error.message === 'Invalid login credentials' ? "That email and password don't match." : error.message)
     } else if (!data.session) {
-      setError('Check your email to confirm the account, then sign in.')
+      setError('Check your email and tap the confirm link, then come back and sign in here.')
+      setMode('signin')
     } else {
       toast('Signed in, backing up your links'); onClose()
     }
