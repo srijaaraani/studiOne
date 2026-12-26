@@ -30,7 +30,7 @@
 }
 
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
-html { background: var(--bg); }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: transparent; }
 body {
   color: var(--text); font: 15px/1.55 var(--font); -webkit-font-smoothing: antialiased;
