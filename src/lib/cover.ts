@@ -29,9 +29,26 @@ const loadImg = (src: string) => new Promise<HTMLImageElement>((resolve, reject)
   i.src = src
 })
 
+// Many phone cameras save photos as HEIC, which browsers can't open by
+// themselves. Spot one from its first bytes (the name or type isn't always
+// given), and convert it with a decoder that's only downloaded when needed.
+async function isHeicFile(file: File) {
+  if (/heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name)) return true
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer())
+  const tag = String.fromCharCode(...head.slice(4, 12))
+  return /^ftyp(heic|heix|hevc|hevx|heim|heis|hevm|hevs|mif1|msf1)$/.test(tag)
+}
+
+async function decodeHeic(file: File): Promise<Decoded> {
+  const { heicTo } = await import('heic-to/csp')
+  const bmp = await heicTo({ blob: file, type: 'bitmap' })
+  return { source: bmp, w: bmp.width, h: bmp.height, done: () => bmp.close() }
+}
+
 // Phones hand over pictures in different ways, so try a few ways to open
 // one: the fastest first, then the older ones.
 async function decode(file: File): Promise<Decoded> {
+  if (await isHeicFile(file)) return decodeHeic(file)
   if ('createImageBitmap' in window) {
     try {
       const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
@@ -57,7 +74,7 @@ async function decode(file: File): Promise<Decoded> {
 function explain(file: File) {
   const type = file.type || file.name.split('.').pop() || 'unknown type'
   if (file.size === 0) return "That picture didn't come through from the gallery. If it's only in the cloud, download it to your phone first and try again."
-  if (/heic|heif/i.test(type) || /\.(heic|heif)$/i.test(file.name)) return "That picture is in HEIC format, which can't be opened here yet. A screenshot of it, or a JPEG, will work."
+  if (/heic|heif/i.test(type) || /\.(heic|heif)$/i.test(file.name)) return "That HEIC photo couldn't be converted. Check you're online and try again, or use a screenshot of it."
   return `That picture couldn't be opened (${type}, ${(file.size / 1048576).toFixed(1)} MB).`
 }
 

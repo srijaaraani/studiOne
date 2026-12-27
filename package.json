@@ -15,6 +15,7 @@
     "@capacitor/core": "^8.7.2",
     "@capacitor/preferences": "^8.0.2",
     "@supabase/supabase-js": "^2.121.0",
+    "heic-to": "^1.6.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"

@@ -51,7 +51,7 @@ export default function EditableTitle({ value, onSave, maxLength = 120, label = 
           if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false) }
         }}
       />
-      <span className="edit-badge" aria-hidden="true"><IconEdit width={16} height={16} /></span>
+      <span className="edit-badge" aria-hidden="true"><IconEdit width={14} height={14} /></span>
     </div>
   )
 }
