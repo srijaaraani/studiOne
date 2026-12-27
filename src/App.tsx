@@ -50,7 +50,8 @@ function Shell() {
   const toast = useCallback((msg: string) => {
     setToastMsg(msg)
     window.clearTimeout(toastTimer.current)
-    toastTimer.current = window.setTimeout(() => setToastMsg(''), 2000)
+    // Longer messages (like why a picture couldn't be used) stay up longer
+    toastTimer.current = window.setTimeout(() => setToastMsg(''), msg.length > 40 ? 6000 : 2000)
   }, [])
 
   // Links shared from other apps (only inside the Android app)
