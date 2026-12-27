@@ -20,9 +20,13 @@ function GroupCard({ group, count, covers, selecting, selected, onOptions, onTog
     <Link to={`/g/${group.id}`} className={`group-card ${selected ? 'is-selected' : ''}`} {...hold} draggable={false}
       onClick={(e) => { if (selecting) { e.preventDefault(); onToggle() } }}>
       {selecting && <span className={`check ${selected ? 'check-on' : ''}`}>{selected && <IconCheck width={14} height={14} />}</span>}
-      <div className={`mosaic mosaic-${Math.max(covers.length, 1)}`}>
-        {covers.length === 0 ? <div className="mosaic-empty" /> : covers.map((l) => <Thumb key={l.id} image={l.image} site={l.site} />)}
-      </div>
+      {group.cover ? (
+        <div className="mosaic mosaic-1"><img className="thumb" src={group.cover} alt="" /></div>
+      ) : (
+        <div className={`mosaic mosaic-${Math.max(covers.length, 1)}`}>
+          {covers.length === 0 ? <div className="mosaic-empty" /> : covers.map((l) => <Thumb key={l.id + (l.cover ? 'c' : '')} image={l.cover || l.image} site={l.site} />)}
+        </div>
+      )}
       <p className="group-name">{group.name}</p>
       <p className="muted small">{count} {count === 1 ? 'link' : 'links'}</p>
     </Link>

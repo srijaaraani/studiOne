@@ -10,7 +10,9 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { syncWithServer } from './sync'
 
-export type Group = { id: string; name: string; createdAt: number; updatedMs: number; deleted?: boolean }
+// cover: a picture you chose yourself (a small JPEG, already cropped).
+// coverMs: when it last changed, so it syncs on its own.
+export type Group = { id: string; name: string; createdAt: number; updatedMs: number; deleted?: boolean; cover?: string; coverMs?: number }
 export type LinkItem = {
   id: string
   url: string
@@ -19,6 +21,8 @@ export type LinkItem = {
   title?: string
   image?: string
   previewTried?: boolean
+  cover?: string
+  coverMs?: number
   addedAt: number
   updatedMs: number
   deleted?: boolean
@@ -62,6 +66,8 @@ type Stash = {
   addLink: (link: Omit<LinkItem, 'id' | 'addedAt' | 'updatedMs'>) => string
   updateLink: (id: string, patch: Partial<LinkItem>) => void
   deleteLink: (id: string) => void
+  setCover: (kind: 'group' | 'link', id: string, cover: string | undefined) => void
+  coversSynced: boolean
   syncNow: () => Promise<void>
   signOut: () => Promise<void>
 }
@@ -75,6 +81,7 @@ export function StashProvider({ children }: { children: ReactNode }) {
   const [syncState, setSyncState] = useState<SyncState>('off')
   const [lastSynced, setLastSynced] = useState<number>()
   const [syncError, setSyncError] = useState<string>()
+  const [coversSynced, setCoversSynced] = useState(true)
   const loaded = useRef(false)
   const dataRef = useRef(data)
   useEffect(() => { dataRef.current = data }, [data])
@@ -124,6 +131,7 @@ export function StashProvider({ children }: { children: ReactNode }) {
         if (changedG.length || changedL.length) dirty.current = true
         return { ...d, ownerId: session.user.id, groups: pick(res.groups, changedG), links: pick(res.links, changedL) }
       })
+      setCoversSynced(res.coversOn)
       setSyncState('synced')
       setLastSynced(Date.now())
       setSyncError(undefined)
@@ -196,6 +204,14 @@ export function StashProvider({ children }: { children: ReactNode }) {
     change((d) => ({ ...d, links: d.links.map((l) => (l.id === id ? { ...l, ...patch, updatedMs: now() } : l)) }))
   }, [change])
 
+  // Set or remove your own cover picture for a group or link
+  const setCover = useCallback((kind: 'group' | 'link', id: string, cover: string | undefined) => {
+    const t = now()
+    change((d) => kind === 'group'
+      ? { ...d, groups: d.groups.map((g) => (g.id === id ? { ...g, cover, coverMs: t, updatedMs: t } : g)) }
+      : { ...d, links: d.links.map((l) => (l.id === id ? { ...l, cover, coverMs: t, updatedMs: t } : l)) })
+  }, [change])
+
   const deleteLink = useCallback((id: string) => {
     change((d) => ({ ...d, links: d.links.map((l) => (l.id === id ? { ...l, deleted: true, updatedMs: now() } : l)) }))
   }, [change])
@@ -215,9 +231,9 @@ export function StashProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       groups, links, lastGroupId: data.lastGroupId, ready, session, syncState, lastSynced, syncError,
-      addGroup, renameGroup, deleteGroup, addLink, updateLink, deleteLink, syncNow, signOut,
+      addGroup, renameGroup, deleteGroup, addLink, updateLink, deleteLink, setCover, coversSynced, syncNow, signOut,
     }),
-    [groups, links, data.lastGroupId, ready, session, syncState, lastSynced, syncError, addGroup, renameGroup, deleteGroup, addLink, updateLink, deleteLink, syncNow, signOut],
+    [groups, links, data.lastGroupId, ready, session, syncState, lastSynced, syncError, addGroup, renameGroup, deleteGroup, addLink, updateLink, deleteLink, setCover, coversSynced, syncNow, signOut],
   )
   return <StashContext.Provider value={value}>{children}</StashContext.Provider>
 }
