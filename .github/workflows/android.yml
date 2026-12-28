@@ -1,11 +1,18 @@
 # Builds the studiOne Android app on GitHub and saves the install file (APK).
 # Runs on every push to main or a feature/ branch, or by hand from the Actions tab.
+# Each build of main is also published on the repo's Releases page as a plain .apk.
+# The release number comes from "version" in package.json (0.1.0 is shown as v0.1,
+# 0.2.1 as v0.2.1). A build whose version already has a release publishes nothing,
+# so bump the version in package.json when you want a new release.
 name: Build Android app
 
 on:
   push:
     branches: [main, 'feature/**']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -42,3 +49,20 @@ jobs:
           name: studione-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+      - name: Publish a release with the APK (main only)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v${version%.0}"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already exists. Bump version in package.json for a new one."
+            exit 0
+          fi
+          cp android/app/build/outputs/apk/debug/app-debug.apk "studione-$tag.apk"
+          gh release create "$tag" "studione-$tag.apk" \
+            --target "$GITHUB_SHA" \
+            --title "studione $tag" \
+            --notes "Install file for studiOne $tag. Open this page on your phone, tap studione-$tag.apk, then tap Install. It installs over the app you already have."
