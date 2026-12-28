@@ -2,4 +2,6 @@
 <resources>
     <color name="studione_cream">#F4EFE6</color>
     <color name="studione_navy">#1F2A44</color>
+    <!-- the app's own dark background, same as --bg in index.css -->
+    <color name="studione_bg">#101820</color>
 </resources>
