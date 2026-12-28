@@ -1,14 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Lap around the sun: one year, one trip around the sun -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- back card, in the pastel accent -->
-    <path android:fillColor="#F2C9B8"
-        android:pathData="M42,34h30a6,6 0,0 1,6 6v26a6,6 0,0 1,-6 6h-30a6,6 0,0 1,-6 -6v-26a6,6 0,0 1,6 -6z"/>
-    <!-- front card, cream -->
-    <path android:fillColor="#F4EFE6"
-        android:pathData="M36,40h30a6,6 0,0 1,6 6v26a6,6 0,0 1,-6 6h-30a6,6 0,0 1,-6 -6v-26a6,6 0,0 1,6 -6z"/>
-    <!-- bookmark notch -->
-    <path android:fillColor="#1F2A44"
-        android:pathData="M44,40h10v16l-5,-4l-5,4z"/>
+    <group android:translateX="54" android:translateY="54"
+        android:scaleX="0.19" android:scaleY="0.19">
+        <!-- full orbit, faint -->
+        <path android:strokeColor="#DDE4EC" android:strokeWidth="18"
+            android:pathData="M0,-128 A128,128 0 1,1 0,128 A128,128 0 1,1 0,-128 Z"/>
+        <!-- the part of the year already traveled -->
+        <path android:strokeWidth="18" android:strokeLineCap="round"
+            android:pathData="M0,-128 A128,128 0 1,1 -105,-73">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear"
+                    android:startX="-137" android:startY="-137"
+                    android:endX="137" android:endY="137"
+                    android:startColor="#1B2A41" android:endColor="#5E7C9C"/>
+            </aapt:attr>
+        </path>
+        <!-- sun -->
+        <path android:pathData="M-46,0 A46,46 0 1,1 46,0 A46,46 0 1,1 -46,0 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial"
+                    android:centerX="-13.8" android:centerY="-13.8"
+                    android:gradientRadius="73.6"
+                    android:startColor="#8FA9C4" android:endColor="#3F5A78"/>
+            </aapt:attr>
+        </path>
+        <!-- planet, where the year is now -->
+        <path android:fillColor="#1B2A41" android:strokeColor="#FFFFFF" android:strokeWidth="8"
+            android:pathData="M-131,-73 A26,26 0 1,1 -79,-73 A26,26 0 1,1 -131,-73 Z"/>
+    </group>
 </vector>
