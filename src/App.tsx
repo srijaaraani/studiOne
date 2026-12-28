@@ -1,13 +1,17 @@
 // The app's frame: which screen shows, the save sheet, little toasts,
 // and listening for links shared from other apps.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Routes, Route, useNavigate } from 'react-router-dom'
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
 import { StashProvider, useStash } from './lib/store'
 import { ShareIn, type SharedData } from './lib/shareIn'
 import { fetchPreview } from './lib/links'
 import Home from './screens/Home'
+import Dashboard from './screens/Dashboard'
+import LapsScreen from './screens/Laps'
+import NavBar from './components/NavBar'
+import { LapsProvider } from './lib/laps'
 import GroupScreen from './screens/GroupScreen'
 import SaveSheet from './components/SaveSheet'
 import AccountSheet from './components/AccountSheet'
@@ -20,6 +24,7 @@ type SaveState = { shared?: SharedData; fromShare: boolean } | null
 
 function Shell() {
   const nav = useNavigate()
+  const { pathname } = useLocation()
   const { ready, links, updateLink, session } = useStash()
   const [save, setSave] = useState<SaveState>(null)
   const [account, setAccount] = useState<false | 'signin' | 'signup'>(false)
@@ -114,10 +119,13 @@ function Shell() {
   return (
     <>
       <Routes>
-        <Route path="/" element={<Home onAdd={add} onAccount={() => setAccount('signin')} toast={toast} />} />
+        <Route path="/" element={<Dashboard onAccount={() => setAccount('signin')} />} />
+        <Route path="/stash" element={<Home onAdd={add} onAccount={() => setAccount('signin')} toast={toast} />} />
+        <Route path="/laps" element={<LapsScreen />} />
         <Route path="/g/:id" element={<GroupScreen onAdd={add} toast={toast} />} />
-        <Route path="*" element={<Home onAdd={add} onAccount={() => setAccount('signin')} toast={toast} />} />
+        <Route path="*" element={<Dashboard onAccount={() => setAccount('signin')} />} />
       </Routes>
+      {!pathname.startsWith('/g/') && <NavBar />}
       {save && (
         <SaveSheet
           sharedText={save.shared?.text}
@@ -141,7 +149,9 @@ function Shell() {
 export default function App() {
   return (
     <StashProvider>
-      <Shell />
+      <LapsProvider>
+        <Shell />
+      </LapsProvider>
     </StashProvider>
   )
 }

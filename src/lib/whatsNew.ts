@@ -1,6 +1,6 @@
 // What the "New changes added" note lists. Update this with each change
 // worth telling yourself about; the note shows it once per new version.
 export const whatsNew: string[] = [
-  'Photos from your phone camera (HEIC) now work as pictures',
-  'The pencil shown while renaming now lines up with the title',
+  'New: Laps, for stacking up habits one by one through your year',
+  'A Home page for today, and a bar at the bottom to switch between Home, Stash and Laps',
 ]

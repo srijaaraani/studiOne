@@ -1,4 +1,4 @@
-// The home screen: all your Stash groups.
+// Stash: all your groups of saved links.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStash, type Group, type LinkItem } from '../lib/store'
@@ -110,7 +110,7 @@ export default function Home({ onAdd, onAccount, toast }: { onAdd: () => void; o
           { label: 'Delete groups', icon: <IconTrash />, onClick: () => setConfirmBulk(true), danger: true },
         ]} />
       ) : (
-        <button className="fab" type="button" aria-label="Add a link" onClick={onAdd}>+</button>
+        <button className="fab fab-nav" type="button" aria-label="Add a link" onClick={onAdd}>+</button>
       )}
 
       {confirmBulk && (

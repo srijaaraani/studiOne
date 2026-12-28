@@ -47,7 +47,7 @@ export default function GroupScreen({ onAdd, toast }: { onAdd: () => void; toast
   if (!group) {
     return (
       <div className="screen">
-        <header className="topbar"><button className="icon-btn back-btn" onClick={() => nav('/')} aria-label="Back"><IconBack /></button></header>
+        <header className="topbar"><button className="icon-btn back-btn" onClick={() => nav('/stash')} aria-label="Back"><IconBack /></button></header>
         <p className="muted">This group doesn't exist anymore.</p>
       </div>
     )
@@ -106,7 +106,7 @@ export default function GroupScreen({ onAdd, toast }: { onAdd: () => void; toast
         <button className="fab" type="button" aria-label="Add a link" onClick={onAdd}>+</button>
       )}
 
-      {menu && <GroupActions group={group} toast={toast} onClose={() => setMenu(false)} onDeleted={() => nav('/', { replace: true })} />}
+      {menu && <GroupActions group={group} toast={toast} onClose={() => setMenu(false)} onDeleted={() => nav('/stash', { replace: true })} />}
       {active && <LinkActions link={active} toast={toast} onClose={() => setActive(null)}
         onSelectMany={() => setSelected(new Set([active.id]))} />}
       {bulk === 'move' && (

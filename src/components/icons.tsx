@@ -42,3 +42,19 @@ export const IconClose = (p: SVGProps<SVGSVGElement>) => (
 export const IconImage = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></svg>
 )
+export const IconHome = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M4 11l8-6.5 8 6.5" /><path d="M6 9.5V19a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1V9.5" /></svg>
+)
+export const IconStash = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z" /></svg>
+)
+// A small orbit, like the app's logo
+export const IconLaps = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M12 4a8 8 0 1 1-6.6 3.5" /><circle cx="5.4" cy="7.5" r="1.6" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="2.6" /></svg>
+)
+export const IconUp = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base({ strokeWidth: 2, ...p })}><path d="M6 15l6-6 6 6" /></svg>
+)
+export const IconDown = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base({ strokeWidth: 2, ...p })}><path d="M6 9l6 6 6-6" /></svg>
+)
