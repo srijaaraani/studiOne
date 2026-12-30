@@ -3,4 +3,6 @@
 export const whatsNew: string[] = [
   'New: Laps, for stacking up habits one by one through your year',
   'A Home page for today, and a bar at the bottom to switch between Home, Stash and Laps',
+  'In Laps: live progress, The bigger picture, and a gentle nudge the day after a miss',
+  'Bigger screens now use the space, instead of a phone-size column',
 ]

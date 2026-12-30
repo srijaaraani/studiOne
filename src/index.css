@@ -484,3 +484,4 @@ thead .bp-date { z-index: 3; }
   .sheet-handle { display: none; }
   .sheet-title { margin-top: 10px; }
 }
+.lap-nudge { display: block; margin-top: 4px; font-size: 0.76rem; color: var(--ice); opacity: 0.85; }
