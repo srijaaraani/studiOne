@@ -2,9 +2,9 @@
 // After a missed day it shows a gentle nudge (never miss twice).
 // A lap with a target opens a small sheet to enter how much you did.
 import { useLongPress } from '../hooks/useLongPress'
-import { isDone, isOn, lapScore, type Lap } from '../lib/laps'
+import { isDone, isOn, lapScore, lapStreak, type Lap } from '../lib/laps'
 import { addDays, daysBetween } from '../lib/days'
-import { IconCheck } from './icons'
+import { IconCheck, IconFlame } from './icons'
 
 const num = (n: number) => n.toLocaleString('en-US')
 
@@ -22,12 +22,16 @@ export default function LapRow({ lap, day, onTap, onHold }: { lap: Lap; day: str
   // target counts as showing up.
   const yesterday = addDays(day, -1)
   const nudge = !done && isOn(lap, yesterday) && lapScore(lap, yesterday) === 0
+  const streak = lapStreak(lap, day)
   return (
     <button type="button" className={`lap-row ${done ? 'lap-done' : ''}`} onClick={onTap} {...(onHold ? hold : {})}>
       <span className="lap-tick">{done && <IconCheck width={16} height={16} />}</span>
       <span className="lap-text">
         <span className="lap-title">{lap.title}</span>
-        <span className="lap-sub">{sub}{lap.kind === 'target' && v !== undefined && !done ? ' · not yet' : ''}</span>
+        <span className="lap-sub">
+          {sub}
+          {streak >= 2 && <span className="streak" title={`${streak} days in a row`}><IconFlame width={12} height={12} />{streak}</span>}
+        </span>
         {lap.kind === 'target' && <span className="lap-bar"><span style={{ width: `${pct * 100}%` }} /></span>}
         {nudge && <span className="lap-nudge">Missed yesterday. Today keeps it going.</span>}
       </span>

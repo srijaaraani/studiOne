@@ -1,6 +1,7 @@
 // Today's progress as a ring, and the last 7 days as small bars.
 // It updates the moment you tick a lap.
-import { dayProgress, type Lap } from '../lib/laps'
+import { dayProgress, weekStreak, type Lap } from '../lib/laps'
+import { IconFlame } from './icons'
 import { addDays, parse } from '../lib/days'
 
 function Ring({ score, size }: { score: number; size: number }) {
@@ -23,6 +24,7 @@ export default function LapProgress({ laps, day }: { laps: Lap[]; day: string })
   })
   const counted = week.filter((w) => w.total > 0)
   const weekScore = counted.length ? counted.reduce((s, w) => s + w.score, 0) / counted.length : 0
+  const weeks = weekStreak(laps, day)
   return (
     <aside className="progress" aria-label="Your progress">
       <div className="progress-today">
@@ -30,6 +32,7 @@ export default function LapProgress({ laps, day }: { laps: Lap[]; day: string })
         <div>
           <p className="progress-big">{todayP.total ? `${todayP.done} of ${todayP.total}` : 'Nothing today'}</p>
           <p className="muted small">done today</p>
+          {weeks > 0 && <p className="week-streak" title="Weeks in a row with no lap missed twice"><IconFlame width={14} height={14} />{weeks === 1 ? '1 week kept' : `${weeks} weeks in a row`}</p>}
         </div>
       </div>
       <div className="progress-week">

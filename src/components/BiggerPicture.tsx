@@ -25,7 +25,9 @@ export default function BiggerPicture({ laps, onCell }: { laps: Lap[]; onCell: (
 
   return (
     <div className="bp" ref={scroller}>
-      <table className="bp-table">
+      {/* Columns share the width while they fit; past that, they keep
+          their size and the table scrolls sideways */}
+      <table className="bp-table" style={{ minWidth: `${72 + laps.length * 104}px` }}>
         <thead>
           <tr>
             <th className="bp-date" />

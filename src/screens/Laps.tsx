@@ -79,18 +79,21 @@ export default function LapsScreen() {
   const soon = laps.filter((l) => l.start > day)
 
   return (
-    <div className="screen">
+    <div className={`screen ${view === 'big' ? 'screen-wide' : ''}`}>
       <header className="topbar"><span className="brand">studiOne</span></header>
       <div className="screen-head">
-        <h1>Laps</h1>
+        <h1>{view === 'big' ? 'The bigger picture' : 'Laps'}</h1>
         <p className="muted">{long(day)}</p>
       </div>
 
       {laps.length > 0 && (
-        <div className="chips seg">
-          <button type="button" className={`chip ${view === 'today' ? 'chip-on' : ''}`} onClick={() => setView('today')}>Today</button>
-          <button type="button" className={`chip ${view === 'timeline' ? 'chip-on' : ''}`} onClick={() => setView('timeline')}>Timeline</button>
-          <button type="button" className={`chip chip-icon ${view === 'big' ? 'chip-on' : ''}`} onClick={() => setView('big')}><IconBinoculars width={18} height={18} />The bigger picture</button>
+        <div className="seg">
+          <div className="chips">
+            <button type="button" className={`chip ${view === 'today' ? 'chip-on' : ''}`} onClick={() => setView('today')}>Today</button>
+            <button type="button" className={`chip ${view === 'timeline' ? 'chip-on' : ''}`} onClick={() => setView('timeline')}>Timeline</button>
+          </div>
+          <button type="button" className={`chip chip-round ${view === 'big' ? 'chip-on' : ''}`} onClick={() => setView('big')}
+            aria-label="The bigger picture" title="The bigger picture"><IconBinoculars width={20} height={20} /></button>
         </div>
       )}
 

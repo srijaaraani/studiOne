@@ -456,7 +456,7 @@ thead .bp-date { z-index: 3; }
 .bp-part { background: var(--steel); color: var(--text); }
 .bp-miss { background: rgba(224, 122, 111, 0.28); color: var(--danger); }
 .bp-now .bp-date { color: var(--ice); }
-.bp-now .bp-open { box-shadow: inset 0 0 0 1.5px var(--blue); }
+.bp-now .bp-open button { outline: 1.5px dashed var(--blue); outline-offset: -1.5px; }
 
 /* Wider screens: use the room instead of a phone column */
 @media (min-width: 900px) {
@@ -485,3 +485,35 @@ thead .bp-date { z-index: 3; }
   .sheet-title { margin-top: 10px; }
 }
 .lap-nudge { display: block; margin-top: 4px; font-size: 0.76rem; color: var(--ice); opacity: 0.85; }
+
+/* Review 2: tighter laps, two per row; tabs with an icon button on the right */
+.seg { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -6px 0 16px; }
+.chip-round { width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.laps-main .lap-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.laps-main .lap-row { padding: 12px 12px; gap: 10px; align-items: flex-start; }
+.laps-main .lap-tick { width: 26px; height: 26px; margin-top: 1px; }
+.laps-main .lap-title { font-size: 0.9rem; }
+.lap-row { position: relative; }
+.lap-sub { display: flex; align-items: center; flex-wrap: wrap; column-gap: 8px; }
+.streak { display: inline-flex; align-items: center; gap: 2px; color: var(--ice); font-weight: 600; }
+.week-streak { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 0.75rem; color: var(--ice); font-weight: 500; }
+
+/* The bigger picture: columns keep their width and scroll sideways */
+.bp-table { width: 100%; table-layout: fixed; }
+.bp-table thead .bp-date { width: 64px; }
+.bp-lap { max-width: none; }
+.bp-miss { background: transparent; color: var(--ice); }
+.bp-miss button { box-shadow: inset 0 0 0 1.5px var(--ice); opacity: 0.75; }
+.screen-wide .bp { max-height: calc(100vh - 260px); }
+
+/* Phones: everything a notch smaller, so cards fit without cutting off */
+@media (max-width: 599px) {
+  html { zoom: 0.9; }
+}
+@media (min-width: 900px) {
+  .screen.screen-wide { max-width: none; }
+  .laps-layout { grid-template-columns: minmax(0, 1fr) 280px; }
+}
+@media (min-width: 1400px) {
+  .screen { max-width: 1240px; }
+}

@@ -13,7 +13,7 @@ import { Capacitor } from '@capacitor/core'
 import { supabase } from './supabase'
 import { useStash, newId } from './store'
 import { syncLaps, missingTable } from './lapsSync'
-import { YEAR_END } from './days'
+import { YEAR_END, addDays, parse, ymd } from './days'
 
 export type Lap = {
   id: string
@@ -57,6 +57,49 @@ export function dayProgress(laps: Lap[], day: string) {
   const done = on.filter((l) => isDone(l, day)).length
   const score = on.length ? on.reduce((s, l) => s + lapScore(l, day), 0) / on.length : 0
   return { total: on.length, done, score }
+}
+
+// Days in a row you showed up for a lap, counting back from yesterday,
+// plus today once it's done. Doing part of a target counts.
+// Today not done yet doesn't break it: the day isn't over.
+export function lapStreak(l: Lap, day: string) {
+  let n = lapScore(l, day) > 0 ? 1 : 0
+  for (let d = addDays(day, -1); d >= l.start; d = addDays(d, -1)) {
+    if (lapScore(l, d) > 0) n++
+    else break
+  }
+  return n
+}
+
+// Monday of the week a day falls in
+const weekStart = (day: string) => { const d = parse(day); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d) }
+
+// A week is kept when no lap was missed two days in a row (never miss twice).
+// Counts kept weeks in a row up to this week; this week counts once it has
+// any lap running, judged on the days so far (today only if done).
+export function weekStreak(laps: Lap[], day: string) {
+  const missed = (l: Lap, d: string) => isOn(l, d) && lapScore(l, d) === 0 && (d < day)
+  const kept = (from: string, to: string) => {
+    let any = false
+    for (let d = from; d <= to; d = addDays(d, 1)) {
+      for (const l of laps) {
+        if (isOn(l, d)) any = true
+        // A miss on the first day of a week counts with the last day of the week before
+        if (missed(l, d) && missed(l, addDays(d, -1))) return { any, ok: false }
+      }
+    }
+    return { any, ok: true }
+  }
+  let n = 0
+  for (let w = weekStart(day); ; w = addDays(w, -7)) {
+    const end = w === weekStart(day) ? day : addDays(w, 6)
+    const r = kept(w, end)
+    if (!r.any) break
+    if (!r.ok) break
+    n++
+    if (n > 60) break
+  }
+  return n
 }
 
 type Laps = {
