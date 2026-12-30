@@ -465,7 +465,8 @@ thead .bp-date { z-index: 3; }
   .link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
   .link-grid > * { margin: 0 !important; }
   .laps-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
-  .laps-layout .progress { order: 2; position: sticky; top: 24px; flex-direction: column; align-items: stretch; margin: 0; padding: 20px; }
+  .laps-side { order: 2; position: sticky; top: 24px; }
+  .laps-layout .progress { flex-direction: column; align-items: stretch; margin: 0; padding: 20px; }
   .laps-layout .progress-today { flex-direction: column; text-align: center; }
   .laps-layout .ring { width: 120px; height: 120px; }
   .laps-layout .progress-week { align-items: stretch; }
@@ -521,3 +522,29 @@ thead .bp-date { z-index: 3; }
 @media (min-width: 1400px) {
   .screen { max-width: 1240px; }
 }
+
+/* Adding a lap: a round + beside the bottom bar on phones,
+   a "+ Add new" button under the progress card on wide screens */
+.add-new { display: none; margin-top: 12px; }
+.fab-round {
+  position: fixed; z-index: 4; bottom: calc(16px + var(--bottom)); left: calc(50% + 100px);
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--bg); font-size: 1.8rem; line-height: 1;
+  box-shadow: 0 14px 30px -10px rgba(240, 245, 247, 0.35);
+  transition: transform 0.25s var(--ease); animation: pop 0.5s var(--ease) 0.2s both;
+}
+.fab-round:active { transform: scale(0.93); }
+@media (min-width: 900px) {
+  .add-new { display: flex; }
+  .fab-round:not(.fab-round-always) { display: none; }
+}
+
+/* The bigger picture: no box around the table, and slim light-blue scrollbars */
+.bp { background: transparent; border: 0; border-radius: 0; scrollbar-width: thin; scrollbar-color: var(--ice) transparent; }
+.bp::-webkit-scrollbar { width: 6px; height: 6px; }
+.bp::-webkit-scrollbar-track { background: transparent; }
+.bp::-webkit-scrollbar-thumb { background: var(--ice); border-radius: 6px; }
+.bp::-webkit-scrollbar-thumb:hover { background: var(--text); }
+.bp::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.bp::-webkit-scrollbar-corner { background: transparent; }
+.bp-table thead th, .bp-date { background: var(--bg); }

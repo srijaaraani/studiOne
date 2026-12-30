@@ -109,7 +109,10 @@ export default function LapsScreen() {
 
       {view === 'today' && laps.length > 0 && (
         <div className="laps-layout">
-          <LapProgress laps={laps} day={day} />
+          <div className="laps-side">
+            <LapProgress laps={laps} day={day} />
+            <button type="button" className="btn btn-quiet btn-full add-new" onClick={() => setAdding(true)}>+ Add new</button>
+          </div>
           <div className="laps-main">
           <div className="lap-list">
             {on.map((l) => <LapRow key={l.id} lap={l} day={day} onTap={() => tap(l)} onHold={() => setEditing(l)} />)}
@@ -139,7 +142,11 @@ export default function LapsScreen() {
 
       {view === 'big' && laps.length > 0 && <BiggerPicture laps={laps} onCell={(l, d) => tap(l, d)} />}
 
-      {view !== 'big' && <button className="fab fab-nav" type="button" aria-label="Add a lap" onClick={() => setAdding(true)}>+</button>}
+      {/* Adding: next to the bottom bar on phones, under the progress card on wide screens.
+          With no laps yet there's no progress card, so the round button shows everywhere. */}
+      {(view === 'today' || laps.length === 0) && (
+        <button className={`fab-round ${laps.length === 0 ? 'fab-round-always' : ''}`} type="button" aria-label="Add a lap" onClick={() => setAdding(true)}>+</button>
+      )}
 
       {adding && <LapSheet onClose={() => setAdding(false)} onSave={(d) => { addLap(d); setAdding(false) }} />}
       {editing && (
