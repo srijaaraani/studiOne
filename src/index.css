@@ -499,16 +499,20 @@ thead .bp-date { z-index: 3; }
 .week-streak { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 0.75rem; color: var(--ice); font-weight: 500; }
 
 /* The bigger picture: columns keep their width and scroll sideways */
-.bp-table { width: 100%; table-layout: fixed; }
-.bp-table thead .bp-date { width: 64px; }
-.bp-lap { max-width: none; }
+.bp-table { width: max-content; table-layout: fixed; }
+.bp-lap { min-width: 0; max-width: none; }
+/* The bigger picture fills the screen down to just above the bottom bar,
+   so only the table scrolls, never the page */
+.screen.screen-wide { height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding-bottom: calc(96px + var(--bottom)); }
+.screen-wide .bp { flex: 1; min-height: 0; max-height: none; }
 .bp-miss { background: transparent; color: var(--ice); }
 .bp-miss button { box-shadow: inset 0 0 0 1.5px var(--ice); opacity: 0.75; }
-.screen-wide .bp { max-height: calc(100vh - 260px); }
 
 /* Phones: everything a notch smaller, so cards fit without cutting off */
 @media (max-width: 599px) {
   html { zoom: 0.9; }
+  /* the screen is zoomed out, so undo that for a full-height view */
+  .screen.screen-wide { height: calc(100dvh / 0.9); }
 }
 @media (min-width: 900px) {
   .screen.screen-wide { max-width: none; }

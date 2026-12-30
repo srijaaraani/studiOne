@@ -139,7 +139,7 @@ export default function LapsScreen() {
 
       {view === 'big' && laps.length > 0 && <BiggerPicture laps={laps} onCell={(l, d) => tap(l, d)} />}
 
-      <button className="fab fab-nav" type="button" aria-label="Add a lap" onClick={() => setAdding(true)}>+</button>
+      {view !== 'big' && <button className="fab fab-nav" type="button" aria-label="Add a lap" onClick={() => setAdding(true)}>+</button>}
 
       {adding && <LapSheet onClose={() => setAdding(false)} onSave={(d) => { addLap(d); setAdding(false) }} />}
       {editing && (
