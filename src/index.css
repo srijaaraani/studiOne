@@ -548,3 +548,18 @@ thead .bp-date { z-index: 3; }
 .bp::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 .bp::-webkit-scrollbar-corner { background: transparent; }
 .bp-table thead th, .bp-date { background: var(--bg); }
+
+/* Review 5 */
+.fab-round { width: 52px; height: 52px; font-size: 1.6rem; bottom: calc(23px + var(--bottom)); left: calc(50% + 101px); }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.sheet-corner { margin: -6px -6px 0 0; flex: none; }
+.lap-pick { border-color: var(--blue); }
+.lap-pick-on { background: var(--ice); border-color: var(--ice); color: var(--bg); }
+.dash-col { display: flex; flex-direction: column; }
+.dash-more { margin-top: 10px; }
+.dash-go { background: var(--ice); border-color: var(--ice); color: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; align-items: center; }
+.dash-arrow { transform: rotate(180deg); }
+.dash-white { background: var(--text); border-color: var(--text); color: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dash-white .muted { color: #4a6175; }
+.dash-go .muted { color: #33495c; }
+@media (min-width: 900px) { .dash-col .dash-card { margin-bottom: 14px; } .dash-col .dash-go { margin-bottom: 0; } }

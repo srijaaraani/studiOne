@@ -8,7 +8,9 @@ import LapSheet from '../components/LapSheet'
 import LapLogSheet from '../components/LapLogSheet'
 import LapProgress from '../components/LapProgress'
 import BiggerPicture from '../components/BiggerPicture'
-import { IconBinoculars, IconDown, IconUp } from '../components/icons'
+import { IconBinoculars, IconDown, IconUp, IconTrash, IconStop } from '../components/icons'
+import SelectBar from '../components/SelectBar'
+import Sheet from '../components/Sheet'
 
 // Tick a done / not done lap, or open the amount sheet for a target.
 // Today by default; the bigger picture passes another day.
@@ -67,13 +69,31 @@ function Timeline({ laps, onEdit }: { laps: Lap[]; onEdit: (l: Lap) => void }) {
   )
 }
 
-export default function LapsScreen() {
+export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
   const { laps, addLap, editLap, deleteLap, lapsSynced } = useLaps()
   const { session } = useStash()
   const { tap, sheet, day } = useLapTap()
   const [view, setView] = useState<'today' | 'timeline' | 'big'>('today')
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Lap | null>(null)
+  const [selected, setSelected] = useState<Set<string> | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const selecting = selected !== null
+  const toggle = (id: string) => setSelected((x) => {
+    const n = new Set(x ?? [])
+    if (n.has(id)) n.delete(id)
+    else n.add(id)
+    return n
+  })
+  const picked = laps.filter((l) => selected?.has(l.id))
+  // Ending a lap today keeps its days in the bigger picture; a lap that
+  // hasn't started yet can't end, so it's left as it is
+  const endToday = () => {
+    const can = picked.filter((l) => l.start <= day)
+    can.forEach((l) => editLap(l.id, { title: l.title, kind: l.kind, target: l.target, unit: l.unit, start: l.start, end: day }))
+    setSelected(null)
+    toast(can.length === 1 ? '1 lap ends today' : `${can.length} laps end today`)
+  }
 
   const on = laps.filter((l) => isOn(l, day))
   const soon = laps.filter((l) => l.start > day)
@@ -111,11 +131,12 @@ export default function LapsScreen() {
         <div className="laps-layout">
           <div className="laps-side">
             <LapProgress laps={laps} day={day} />
-            <button type="button" className="btn btn-quiet btn-full add-new" onClick={() => setAdding(true)}>+ Add new</button>
+            {!selecting && <button type="button" className="btn btn-primary btn-full add-new" onClick={() => setAdding(true)}>+ Add new</button>}
           </div>
           <div className="laps-main">
           <div className="lap-list">
-            {on.map((l) => <LapRow key={l.id} lap={l} day={day} onTap={() => tap(l)} onHold={() => setEditing(l)} />)}
+            {on.map((l) => <LapRow key={l.id} lap={l} day={day} selecting={selecting} selected={!!selected?.has(l.id)}
+              onTap={() => (selecting ? toggle(l.id) : tap(l))} onHold={() => (selecting ? toggle(l.id) : setEditing(l))} />)}
             {on.length === 0 && <p className="muted">Nothing running today.</p>}
           </div>
           {soon.length > 0 && (
@@ -123,7 +144,8 @@ export default function LapsScreen() {
               <p className="label">Coming up</p>
               <div className="lap-list">
                 {soon.map((l) => (
-                  <button key={l.id} type="button" className="lap-row lap-soon" onClick={() => setEditing(l)}>
+                  <button key={l.id} type="button" className={`lap-row lap-soon ${selected?.has(l.id) ? 'is-selected' : ''}`}
+                    onClick={() => (selecting ? toggle(l.id) : setEditing(l))}>
                     <span className="lap-text">
                       <span className="lap-title">{l.title}</span>
                       <span className="lap-sub">Starts {short(l.start)}</span>
@@ -133,7 +155,7 @@ export default function LapsScreen() {
               </div>
             </>
           )}
-          {on.length > 0 && <p className="muted small tip">Press and hold a lap to change it.</p>}
+          {on.length > 0 && !selecting && <p className="muted small tip">Press and hold a lap to change it or select several.</p>}
           </div>
         </div>
       )}
@@ -144,13 +166,32 @@ export default function LapsScreen() {
 
       {/* Adding: next to the bottom bar on phones, under the progress card on wide screens.
           With no laps yet there's no progress card, so the round button shows everywhere. */}
-      {(view === 'today' || laps.length === 0) && (
+      {selecting && (
+        <SelectBar count={picked.length} onCancel={() => setSelected(null)} actions={[
+          { label: 'End today', icon: <IconStop />, onClick: endToday },
+          { label: 'Delete laps', icon: <IconTrash />, onClick: () => setConfirmDelete(true), danger: true },
+        ]} />
+      )}
+      {confirmDelete && (
+        <Sheet title={`Delete ${picked.length === 1 ? '1 lap' : `${picked.length} laps`}?`} onClose={() => setConfirmDelete(false)}>
+          <p className="muted">Their days go too, and this can't be undone. To stop a lap but keep its days, use End today instead.</p>
+          <button className="btn btn-danger btn-full" onClick={() => {
+            picked.forEach((l) => deleteLap(l.id))
+            toast(picked.length === 1 ? 'Lap deleted' : `${picked.length} laps deleted`)
+            setConfirmDelete(false); setSelected(null)
+          }}>Delete</button>
+          <button className="btn btn-ghost btn-full" onClick={() => setConfirmDelete(false)}>Cancel</button>
+        </Sheet>
+      )}
+
+      {!selecting && (view === 'today' || laps.length === 0) && (
         <button className={`fab-round ${laps.length === 0 ? 'fab-round-always' : ''}`} type="button" aria-label="Add a lap" onClick={() => setAdding(true)}>+</button>
       )}
 
       {adding && <LapSheet onClose={() => setAdding(false)} onSave={(d) => { addLap(d); setAdding(false) }} />}
       {editing && (
         <LapSheet lap={editing} onClose={() => setEditing(null)}
+          onSelectMany={() => { setSelected(new Set([editing.id])); setView('today'); setEditing(null) }}
           onSave={(d) => { editLap(editing.id, d); setEditing(null) }}
           onDelete={() => { deleteLap(editing.id); setEditing(null) }} />
       )}

@@ -5,6 +5,7 @@ import { useStash } from '../lib/store'
 import { long } from '../lib/days'
 import { syncEnabled } from '../lib/config'
 import LapRow from '../components/LapRow'
+import { IconBack } from '../components/icons'
 import { useLapTap } from './Laps'
 
 export default function Dashboard({ onAccount }: { onAccount: () => void }) {
@@ -13,6 +14,9 @@ export default function Dashboard({ onAccount }: { onAccount: () => void }) {
   const { tap, sheet, day } = useLapTap()
   const on = laps.filter((l) => isOn(l, day))
   const done = on.filter((l) => isDone(l, day)).length
+  // Home shows only what's left to do today, at most 5
+  const left = on.filter((l) => !isDone(l, day))
+  const shown = left.slice(0, 5)
 
   return (
     <div className="screen">
@@ -30,17 +34,26 @@ export default function Dashboard({ onAccount }: { onAccount: () => void }) {
       </div>
 
       <div className="dash-grid">
+      <div className="dash-col">
       <section className="dash-card">
-        <Link to="/laps" className="dash-head">
+        <div className="dash-head">
           <span>Laps</span>
-          <span className="muted small">{on.length ? `${done} of ${on.length} done` : 'Open'}</span>
-        </Link>
-        {on.length > 0
-          ? <div className="lap-list">{on.map((l) => <LapRow key={l.id} lap={l} day={day} onTap={() => tap(l)} />)}</div>
-          : <Link to="/laps" className="muted small dash-empty">{laps.length ? 'Nothing running today.' : 'Add your first lap, a habit you want to build.'}</Link>}
+          <span className="muted small">{on.length ? `${done} of ${on.length} done` : ''}</span>
+        </div>
+        {shown.length > 0
+          ? <div className="lap-list">{shown.map((l) => <LapRow key={l.id} lap={l} day={day} onTap={() => tap(l)} />)}</div>
+          : <p className="muted small dash-empty">
+              {on.length ? 'All done for today. Nice work.' : laps.length ? 'Nothing running today.' : 'Add your first lap, a habit you want to build.'}
+            </p>}
+        {left.length > shown.length && <p className="muted small dash-more">{left.length - shown.length} more in Laps</p>}
       </section>
+      <Link to="/laps" className="dash-card dash-head dash-link dash-go">
+        <span>Go to Laps</span>
+        <IconBack className="dash-arrow" width={20} height={20} />
+      </Link>
+      </div>
 
-      <Link to="/stash" className="dash-card dash-head dash-link">
+      <Link to="/stash" className="dash-card dash-head dash-link dash-white">
         <span>Stash</span>
         <span className="muted small">{links.length} {links.length === 1 ? 'link' : 'links'} in {groups.length} {groups.length === 1 ? 'group' : 'groups'}</span>
       </Link>

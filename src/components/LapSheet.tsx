@@ -3,10 +3,11 @@
 import { useState } from 'react'
 import Sheet from './Sheet'
 import type { Lap, LapDraft } from '../lib/laps'
+import { IconSelect } from './icons'
 import { YEAR_END, today, short } from '../lib/days'
 
-export default function LapSheet({ lap, onSave, onDelete, onClose }: {
-  lap?: Lap; onSave: (d: LapDraft) => void; onDelete?: () => void; onClose: () => void
+export default function LapSheet({ lap, onSave, onDelete, onClose, onSelectMany }: {
+  lap?: Lap; onSave: (d: LapDraft) => void; onDelete?: () => void; onClose: () => void; onSelectMany?: () => void
 }) {
   const [title, setTitle] = useState(lap?.title ?? '')
   const [kind, setKind] = useState<Lap['kind']>(lap?.kind ?? 'check')
@@ -23,7 +24,11 @@ export default function LapSheet({ lap, onSave, onDelete, onClose }: {
     && (!ends || (!!end && end >= start))
 
   return (
-    <Sheet title={lap ? 'Edit lap' : 'New lap'} onClose={onClose}>
+    <Sheet title={lap ? 'Edit lap' : 'New lap'} onClose={onClose}
+      corner={onSelectMany && (
+        <button type="button" className="icon-btn icon-sm sheet-corner" onClick={onSelectMany}
+          aria-label="Select multiple" title="Select multiple"><IconSelect width={20} height={20} /></button>
+      )}>
       <form onSubmit={(e) => {
         e.preventDefault()
         if (ok) onSave({ title, kind, target: kind === 'target' ? t : undefined, unit, start, end: ends ? end : undefined })

@@ -121,7 +121,7 @@ function Shell() {
       <Routes>
         <Route path="/" element={<Dashboard onAccount={() => setAccount('signin')} />} />
         <Route path="/stash" element={<Home onAdd={add} onAccount={() => setAccount('signin')} toast={toast} />} />
-        <Route path="/laps" element={<LapsScreen />} />
+        <Route path="/laps" element={<LapsScreen toast={toast} />} />
         <Route path="/g/:id" element={<GroupScreen onAdd={add} toast={toast} />} />
         <Route path="*" element={<Dashboard onAccount={() => setAccount('signin')} />} />
       </Routes>

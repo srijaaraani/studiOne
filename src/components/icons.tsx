@@ -64,3 +64,6 @@ export const IconBinoculars = (p: SVGProps<SVGSVGElement>) => (
 export const IconFlame = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base({ strokeWidth: 2, ...p })}><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.4-5.3 3.6-8 .4 2 1.6 3.2 2.9 3.6C12 7.6 13 5 15.4 3c-.2 3.3 3.1 5.6 3.1 10.4C18.5 18 16 21 12 21z" /></svg>
 )
+export const IconStop = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><circle cx="12" cy="12" r="8.5" /><path d="M9.5 9.5h5v5h-5z" /></svg>
+)
