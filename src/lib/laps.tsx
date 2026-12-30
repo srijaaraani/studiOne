@@ -42,6 +42,23 @@ export const isDone = (l: Lap, day: string) => {
   return l.kind === 'check' ? v >= 1 : v >= (l.target ?? 0)
 }
 
+// How much of a lap got done on a day, from 0 to 1.
+// Done or not counts as 1 or 0; a target counts the share reached, up to 1.
+export function lapScore(l: Lap, day: string) {
+  const v = l.log[day]
+  if (v === undefined) return 0
+  if (l.kind === 'check') return v >= 1 ? 1 : 0
+  return l.target ? Math.min(1, v / l.target) : 0
+}
+
+// A day's progress across every lap running that day
+export function dayProgress(laps: Lap[], day: string) {
+  const on = laps.filter((l) => isOn(l, day))
+  const done = on.filter((l) => isDone(l, day)).length
+  const score = on.length ? on.reduce((s, l) => s + lapScore(l, day), 0) / on.length : 0
+  return { total: on.length, done, score }
+}
+
 type Laps = {
   laps: Lap[]                  // not deleted, in your order
   lapsSynced: boolean          // false until the laps table exists in the database

@@ -29,6 +29,7 @@ export default function Dashboard({ onAccount }: { onAccount: () => void }) {
         <p className="muted">{long(day)}</p>
       </div>
 
+      <div className="dash-grid">
       <section className="dash-card">
         <Link to="/laps" className="dash-head">
           <span>Laps</span>
@@ -43,6 +44,7 @@ export default function Dashboard({ onAccount }: { onAccount: () => void }) {
         <span>Stash</span>
         <span className="muted small">{links.length} {links.length === 1 ? 'link' : 'links'} in {groups.length} {groups.length === 1 ? 'group' : 'groups'}</span>
       </Link>
+      </div>
       {sheet}
     </div>
   )

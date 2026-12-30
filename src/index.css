@@ -414,3 +414,73 @@ section.dash-card .dash-head { margin-bottom: 12px; }
 .dash-card .lap-row { background: var(--surface-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .dash-empty { display: block; }
 .dash-link:active { transform: scale(0.99); }
+
+/* Laps progress: a ring for today and the last 7 days as bars */
+.progress {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 16px; margin-bottom: 14px; border-radius: var(--radius);
+  background: var(--glass); border: 1px solid var(--glass-line);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+.progress-today { display: flex; align-items: center; gap: 12px; }
+.ring-num { fill: var(--text); font: 600 22px var(--font); }
+.progress-big { color: var(--text); font-weight: 600; font-size: 1.05rem; line-height: 1.2; }
+.progress-week { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 64px; }
+.bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+.bar-track { flex: 1; width: 10px; border-radius: 6px; background: var(--surface-2); display: flex; align-items: flex-end; overflow: hidden; }
+.bar-fill { width: 100%; border-radius: 6px; background: var(--blue); transition: height 0.5s var(--ease); }
+.bar-today .bar-fill { background: var(--ice); }
+.bar-day { font-size: 0.62rem; color: var(--muted); line-height: 1; }
+.bar-today .bar-day { color: var(--text); font-weight: 600; }
+.progress-week-label { font-size: 0.7rem; }
+.chip-icon { display: inline-flex; align-items: center; gap: 6px; }
+
+/* The bigger picture: days down, laps across */
+.bp {
+  overflow: auto; max-height: calc(100vh - 300px); border-radius: var(--radius);
+  background: var(--glass); border: 1px solid var(--glass-line);
+}
+.bp-table { border-collapse: separate; border-spacing: 4px; font-size: 0.78rem; min-width: 100%; }
+.bp-table thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); }
+.bp-lap { min-width: 64px; max-width: 120px; padding: 8px 4px; font-weight: 500; color: var(--ice); text-align: center; vertical-align: bottom; }
+.bp-lap span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+.bp-date { position: sticky; left: 0; z-index: 1; background: var(--surface); padding: 0 8px; text-align: right; white-space: nowrap; font-weight: 500; color: var(--text); }
+thead .bp-date { z-index: 3; }
+.bp-month th { text-align: left; padding: 12px 8px 4px; color: var(--blue); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; position: sticky; left: 0; }
+.bp-cell { padding: 0; height: 30px; border-radius: 8px; }
+.bp-cell button { width: 100%; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 0.72rem; font-weight: 600; }
+.bp-off { background: transparent; }
+.bp-open { background: var(--surface-2); }
+.bp-done { background: var(--ice); color: var(--bg); }
+.bp-part { background: var(--steel); color: var(--text); }
+.bp-miss { background: rgba(224, 122, 111, 0.28); color: var(--danger); }
+.bp-now .bp-date { color: var(--ice); }
+.bp-now .bp-open { box-shadow: inset 0 0 0 1.5px var(--blue); }
+
+/* Wider screens: use the room instead of a phone column */
+@media (min-width: 900px) {
+  .screen { max-width: 1120px; padding-left: 40px; padding-right: 40px; }
+  .group-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+  .link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .link-grid > * { margin: 0 !important; }
+  .laps-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+  .laps-layout .progress { order: 2; position: sticky; top: 24px; flex-direction: column; align-items: stretch; margin: 0; padding: 20px; }
+  .laps-layout .progress-today { flex-direction: column; text-align: center; }
+  .laps-layout .ring { width: 120px; height: 120px; }
+  .laps-layout .progress-week { align-items: stretch; }
+  .laps-layout .bars { justify-content: space-between; height: 96px; }
+  .laps-layout .bar-track { width: 14px; }
+  .laps-layout .progress-week-label { text-align: center; }
+  .laps-main { order: 1; }
+  .dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .dash-grid .dash-card { margin: 0; }
+  .timeline { max-width: none; }
+  .bp { max-height: calc(100vh - 280px); }
+  .fab { right: max(40px, calc((100vw - 1120px) / 2 + 40px)); }
+  /* Sheets become centered dialogs */
+  .sheet-backdrop { align-items: center; }
+  .sheet { max-width: 520px; border-radius: 28px; border-bottom: 1px solid var(--glass-line); padding-bottom: 24px; }
+  .sheet-handle { display: none; }
+  .sheet-title { margin-top: 10px; }
+}

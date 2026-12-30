@@ -2,24 +2,27 @@
 import { useState } from 'react'
 import { useLaps, isOn, isDone, endOf, type Lap } from '../lib/laps'
 import { useStash } from '../lib/store'
-import { today, short, parse, ymd, daysBetween, YEAR_END } from '../lib/days'
+import { today, short, long, parse, ymd, daysBetween, YEAR_END } from '../lib/days'
 import LapRow from '../components/LapRow'
 import LapSheet from '../components/LapSheet'
 import LapLogSheet from '../components/LapLogSheet'
-import { IconDown, IconUp } from '../components/icons'
+import LapProgress from '../components/LapProgress'
+import BiggerPicture from '../components/BiggerPicture'
+import { IconBinoculars, IconDown, IconUp } from '../components/icons'
 
-// Tick a done / not done lap, or open the amount sheet for a target
+// Tick a done / not done lap, or open the amount sheet for a target.
+// Today by default; the bigger picture passes another day.
 export function useLapTap() {
   const { setLog } = useLaps()
-  const [logging, setLogging] = useState<Lap | null>(null)
+  const [logging, setLogging] = useState<{ lap: Lap; day: string } | null>(null)
   const day = today()
-  const tap = (l: Lap) => {
-    if (l.kind === 'check') setLog(l.id, day, isDone(l, day) ? undefined : 1)
-    else setLogging(l)
+  const tap = (l: Lap, on: string = day) => {
+    if (l.kind === 'check') setLog(l.id, on, isDone(l, on) ? undefined : 1)
+    else setLogging({ lap: l, day: on })
   }
   const sheet = logging && (
-    <LapLogSheet lap={logging} day={day} onClose={() => setLogging(null)}
-      onSet={(v) => { setLog(logging.id, day, v); setLogging(null) }} />
+    <LapLogSheet lap={logging.lap} day={logging.day} onClose={() => setLogging(null)}
+      onSet={(v) => { setLog(logging.lap.id, logging.day, v); setLogging(null) }} />
   )
   return { tap, sheet, day }
 }
@@ -68,26 +71,26 @@ export default function LapsScreen() {
   const { laps, addLap, editLap, deleteLap, lapsSynced } = useLaps()
   const { session } = useStash()
   const { tap, sheet, day } = useLapTap()
-  const [view, setView] = useState<'today' | 'timeline'>('today')
+  const [view, setView] = useState<'today' | 'timeline' | 'big'>('today')
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Lap | null>(null)
 
   const on = laps.filter((l) => isOn(l, day))
   const soon = laps.filter((l) => l.start > day)
-  const done = on.filter((l) => isDone(l, day)).length
 
   return (
     <div className="screen">
       <header className="topbar"><span className="brand">studiOne</span></header>
       <div className="screen-head">
         <h1>Laps</h1>
-        <p className="muted">{on.length ? `${done} of ${on.length} done today` : 'One habit at a time, adding up'}</p>
+        <p className="muted">{long(day)}</p>
       </div>
 
       {laps.length > 0 && (
         <div className="chips seg">
           <button type="button" className={`chip ${view === 'today' ? 'chip-on' : ''}`} onClick={() => setView('today')}>Today</button>
           <button type="button" className={`chip ${view === 'timeline' ? 'chip-on' : ''}`} onClick={() => setView('timeline')}>Timeline</button>
+          <button type="button" className={`chip chip-icon ${view === 'big' ? 'chip-on' : ''}`} onClick={() => setView('big')}><IconBinoculars width={18} height={18} />The bigger picture</button>
         </div>
       )}
 
@@ -102,7 +105,9 @@ export default function LapsScreen() {
       )}
 
       {view === 'today' && laps.length > 0 && (
-        <>
+        <div className="laps-layout">
+          <LapProgress laps={laps} day={day} />
+          <div className="laps-main">
           <div className="lap-list">
             {on.map((l) => <LapRow key={l.id} lap={l} day={day} onTap={() => tap(l)} onHold={() => setEditing(l)} />)}
             {on.length === 0 && <p className="muted">Nothing running today.</p>}
@@ -123,10 +128,13 @@ export default function LapsScreen() {
             </>
           )}
           {on.length > 0 && <p className="muted small tip">Press and hold a lap to change it.</p>}
-        </>
+          </div>
+        </div>
       )}
 
       {view === 'timeline' && laps.length > 0 && <Timeline laps={laps} onEdit={setEditing} />}
+
+      {view === 'big' && laps.length > 0 && <BiggerPicture laps={laps} onCell={(l, d) => tap(l, d)} />}
 
       <button className="fab fab-nav" type="button" aria-label="Add a lap" onClick={() => setAdding(true)}>+</button>
 
