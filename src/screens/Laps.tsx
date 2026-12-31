@@ -10,6 +10,7 @@ import LapProgress from '../components/LapProgress'
 import BiggerPicture from '../components/BiggerPicture'
 import { IconBinoculars, IconDown, IconUp, IconTrash, IconStop, IconDownload } from '../components/icons'
 import { exportLaps } from '../lib/exportLaps'
+import { useSwipeTabs } from '../hooks/useSwipeTabs'
 import SelectBar from '../components/SelectBar'
 import Sheet from '../components/Sheet'
 
@@ -80,6 +81,8 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
   const [selected, setSelected] = useState<Set<string> | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [exporting, setExporting] = useState(false)
+  // Swipe between Today, Timeline and The bigger picture (not while selecting)
+  const swipe = useSwipeTabs(['today', 'timeline', 'big'], view, setView, laps.length > 0 && selected === null && !adding && !editing)
   const selecting = selected !== null
   const toggle = (id: string) => setSelected((x) => {
     const n = new Set(x ?? [])
@@ -101,7 +104,7 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
   const soon = laps.filter((l) => l.start > day)
 
   return (
-    <div className={`screen ${view === 'big' ? 'screen-wide' : ''}`}>
+    <div className={`screen ${view === 'big' ? 'screen-wide' : ''}`} {...swipe}>
       <header className="topbar"><span className="brand">studiOne</span></header>
       <div className="screen-head">
         <h1>{view === 'big' ? 'The bigger picture' : 'Laps'}</h1>
