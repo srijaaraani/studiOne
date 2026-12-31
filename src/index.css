@@ -571,3 +571,7 @@ thead .bp-date { z-index: 3; }
   .dash-laps .lap-tick { width: 26px; height: 26px; margin-top: 1px; }
   .dash-laps .lap-title { font-size: 0.9rem; }
 }
+.seg-right { display: flex; gap: 8px; }
+.chip-round:disabled { opacity: 0.5; }
+/* Columns keep their own width even when there are only a few laps */
+.bp-table { min-width: 0; }

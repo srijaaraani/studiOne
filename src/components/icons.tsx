@@ -67,3 +67,6 @@ export const IconFlame = (p: SVGProps<SVGSVGElement>) => (
 export const IconStop = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><circle cx="12" cy="12" r="8.5" /><path d="M9.5 9.5h5v5h-5z" /></svg>
 )
+export const IconDownload = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M12 4v11" /><path d="M7.5 10.5L12 15l4.5-4.5" /><path d="M5 19h14" /></svg>
+)

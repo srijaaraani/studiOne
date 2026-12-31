@@ -8,7 +8,8 @@ import LapSheet from '../components/LapSheet'
 import LapLogSheet from '../components/LapLogSheet'
 import LapProgress from '../components/LapProgress'
 import BiggerPicture from '../components/BiggerPicture'
-import { IconBinoculars, IconDown, IconUp, IconTrash, IconStop } from '../components/icons'
+import { IconBinoculars, IconDown, IconUp, IconTrash, IconStop, IconDownload } from '../components/icons'
+import { exportLaps } from '../lib/exportLaps'
 import SelectBar from '../components/SelectBar'
 import Sheet from '../components/Sheet'
 
@@ -78,6 +79,7 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
   const [editing, setEditing] = useState<Lap | null>(null)
   const [selected, setSelected] = useState<Set<string> | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const selecting = selected !== null
   const toggle = (id: string) => setSelected((x) => {
     const n = new Set(x ?? [])
@@ -112,8 +114,21 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
             <button type="button" className={`chip ${view === 'today' ? 'chip-on' : ''}`} onClick={() => setView('today')}>Today</button>
             <button type="button" className={`chip ${view === 'timeline' ? 'chip-on' : ''}`} onClick={() => setView('timeline')}>Timeline</button>
           </div>
+          <span className="seg-right">
+          {view === 'big' && (
+            <button type="button" className="chip chip-round" aria-label="Download as Excel" title="Download as Excel" disabled={exporting}
+              onClick={async () => {
+                setExporting(true)
+                try {
+                  const r = await exportLaps(laps)
+                  if (r === 'needs-update') toast('Saving the Excel file on your phone comes with the next install file. It works on a laptop now.')
+                } catch { toast("Couldn't make the Excel file just now") }
+                setExporting(false)
+              }}><IconDownload width={20} height={20} /></button>
+          )}
           <button type="button" className={`chip chip-round ${view === 'big' ? 'chip-on' : ''}`} onClick={() => setView('big')}
             aria-label="The bigger picture" title="The bigger picture"><IconBinoculars width={20} height={20} /></button>
+          </span>
         </div>
       )}
 
