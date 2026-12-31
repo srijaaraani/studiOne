@@ -6,6 +6,7 @@ import { long } from '../lib/days'
 import { syncEnabled } from '../lib/config'
 import LapRow from '../components/LapRow'
 import { IconBack } from '../components/icons'
+import { useWide } from '../hooks/useWide'
 import { useLapTap } from './Laps'
 
 export default function Dashboard({ onAccount }: { onAccount: () => void }) {
@@ -14,9 +15,11 @@ export default function Dashboard({ onAccount }: { onAccount: () => void }) {
   const { tap, sheet, day } = useLapTap()
   const on = laps.filter((l) => isOn(l, day))
   const done = on.filter((l) => isDone(l, day)).length
-  // Home shows only what's left to do today, at most 5
+  // Home shows only what's left to do today: 6 on a laptop (a neat 2 by 3
+  // grid), 3 on a phone so the stack stays short
+  const wide = useWide()
   const left = on.filter((l) => !isDone(l, day))
-  const shown = left.slice(0, 5)
+  const shown = left.slice(0, wide ? 6 : 3)
 
   return (
     <div className="screen">
@@ -41,7 +44,7 @@ export default function Dashboard({ onAccount }: { onAccount: () => void }) {
           <span className="muted small">{on.length ? `${done} of ${on.length} done` : ''}</span>
         </div>
         {shown.length > 0
-          ? <div className="lap-list">{shown.map((l) => <LapRow key={l.id} lap={l} day={day} onTap={() => tap(l)} />)}</div>
+          ? <div className="lap-list dash-laps">{shown.map((l) => <LapRow key={l.id} lap={l} day={day} onTap={() => tap(l)} />)}</div>
           : <p className="muted small dash-empty">
               {on.length ? 'All done for today. Nice work.' : laps.length ? 'Nothing running today.' : 'Add your first lap, a habit you want to build.'}
             </p>}
