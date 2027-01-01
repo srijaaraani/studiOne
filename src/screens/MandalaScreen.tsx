@@ -1,8 +1,8 @@
 // Mandala, in its own words:
 // - Grid: this page, your main goal in the centre with 8 sub-grids around it
 // - Macro-grid: tap a sub-grid to open its own 3x3 grid
-// - Micro grid: press and hold (or right-click) a box in a macro-grid to add
-//   one more grid under it
+// - Micro grid: press and hold (or right-click) a box in a macro-grid, then
+//   "Make a micro grid". After that, tapping the box opens it.
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useRef, useState } from 'react'
 import { useMandala, COLORS, CENTER, AROUND, type Item } from '../lib/mandala'
@@ -11,7 +11,8 @@ import { useLongPress } from '../hooks/useLongPress'
 import CellText from '../components/CellText'
 import Sheet from '../components/Sheet'
 import ActionRow from '../components/ActionRow'
-import { IconBack, IconMandala, IconOpen, IconPlus, IconTrash } from '../components/icons'
+import EditableTitle from '../components/EditableTitle'
+import { IconBack, IconTrash } from '../components/icons'
 
 const tint = (c: string) => ({ '--tint': c } as React.CSSProperties)
 const filled = (xs: string[]) => xs.filter(Boolean).length
@@ -56,47 +57,49 @@ export function MandalaHome() {
   )
 }
 
-// One box of a macro-grid. Tap to write; press and hold or right-click for
-// its options (add or open a micro grid).
+// One box of a macro-grid. A plain box: tap to write. A box with a micro
+// grid: tap to open it. Either way, press and hold (or right-click) to select.
 function MacroBox({ item, color, onSave, onHold, to }: {
   item: Item; color: string; onSave: (t: string) => void; onHold: () => void; to: string
 }) {
   const hold = useLongPress(() => { (document.activeElement as HTMLElement | null)?.blur(); onHold() })
+  if (item.micro) return (
+    <Link to={to} className="md-box md-sub md-has-micro" style={tint(color)} {...hold}
+      aria-label={`${item.text}, open micro grid`}>
+      <span className="md-sub-title">{item.text}</span>
+      <Dots of={item.micro} />
+    </Link>
+  )
   return (
     <div className="md-box md-item" style={tint(color)} {...(item.text ? hold : {})}>
       <CellText value={item.text} onSave={onSave} placeholder="Add" />
-      {item.micro && (
-        <Link to={to} className="md-micro-chip" aria-label={`Open micro grid, ${filled(item.micro)} of 8 filled`}
-          onClick={(e) => e.stopPropagation()}>
-          <IconMandala width={12} height={12} />{filled(item.micro)}/8
-        </Link>
-      )}
     </div>
   )
 }
 
-function MacroOptions({ item, onClose, onAdd, onOpen, onRemove }: {
-  item: Item; onClose: () => void; onAdd: () => void; onOpen: () => void; onRemove: () => void
+function MacroOptions({ item, onClose, onMake, onRename, onRemove }: {
+  item: Item; onClose: () => void; onMake: () => void; onRename: (t: string) => void; onRemove: () => void
 }) {
   const [confirming, setConfirming] = useState(false)
   if (confirming) {
     const n = filled(item.micro ?? [])
     return (
       <Sheet title="Remove this micro grid?" onClose={onClose}>
-        <p className="muted">{n ? `Its ${n} ${n === 1 ? 'box goes' : 'boxes go'} too. This can't be undone.` : "It's empty, so nothing else is lost."}</p>
+        <p className="muted">{n ? `Its ${n} ${n === 1 ? 'box goes' : 'boxes go'} too. The box itself stays. This can't be undone.` : "It's empty, so nothing else is lost. The box itself stays."}</p>
         <button className="btn btn-danger btn-full" onClick={onRemove}>Remove</button>
         <button className="btn btn-ghost btn-full" onClick={onClose}>Cancel</button>
       </Sheet>
     )
   }
-  return (
+  if (!item.micro) return (
     <Sheet title={item.text} onClose={onClose}>
-      <ActionRow actions={item.micro
-        ? [
-          { label: 'Open micro grid', icon: <IconOpen />, onClick: onOpen },
-          { label: 'Remove micro grid', icon: <IconTrash />, onClick: () => setConfirming(true), danger: true },
-        ]
-        : [{ label: 'Add a micro grid', icon: <IconPlus />, onClick: onAdd }]} />
+      <button className="btn btn-primary btn-full" onClick={onMake}>Make a micro grid</button>
+    </Sheet>
+  )
+  return (
+    <Sheet onClose={onClose}>
+      <EditableTitle value={item.text} maxLength={80} label="Box name" onSave={(t) => t && onRename(t)} />
+      <ActionRow actions={[{ label: 'Remove micro grid', icon: <IconTrash />, onClick: () => setConfirming(true), danger: true }]} />
     </Sheet>
   )
 }
@@ -130,11 +133,11 @@ export function MandalaMacro() {
             onSave={(t) => setItem(i, j, { text: t })} onHold={() => openMenu(j)} />
         })}
       </div>
-      <p className="muted small tip">Tap a box to write in it. Press and hold a box (right-click on a computer) to add a micro grid under it.</p>
+      <p className="muted small tip">Tap a box to write in it. Press and hold a box (right-click on a computer) to make it a micro grid. After that, a tap opens it.</p>
       {menu !== null && (
         <MacroOptions item={sub.items[menu]} onClose={closeMenu}
-          onAdd={() => { const j = menu; addMicro(i, j); setMenu(null); nav(`/mandala/${i}/${j}`) }}
-          onOpen={() => { const j = menu; setMenu(null); nav(`/mandala/${i}/${j}`) }}
+          onMake={() => { addMicro(i, menu); setMenu(null) }}
+          onRename={(t) => setItem(i, menu, { text: t })}
           onRemove={() => { removeMicro(i, menu); setMenu(null) }} />
       )}
     </div>
