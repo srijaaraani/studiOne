@@ -1,12 +1,13 @@
-// Download The bigger picture as an Excel file: every day from the first
-// lap's start to the last day you entered anything, with every lap as a
-// column, plus a second sheet listing the laps themselves.
+// Download The bigger picture as an Excel file, laid out like the app: every
+// lap as a row and every day as a column headed with its date ("Jan 1"),
+// from the first lap's start to the last day you entered anything, plus a
+// second sheet listing the laps themselves.
 //
 // On a computer it downloads straight away. In the phone app it saves the
 // file and opens the share menu, so you can keep it in Files or Drive or
 // send it anywhere.
 import { Capacitor } from '@capacitor/core'
-import { isOn, isDone, lapScore, endOf, type Lap } from './laps'
+import { isOn, isDone, lapScore, endOf, targetOn, type Lap } from './laps'
 import { addDays, parse, today, short } from './days'
 
 const ICE = '#B8D0DE', STEEL = '#DDE6ED', HEAD = '#101820'
@@ -19,16 +20,19 @@ export async function exportLaps(laps: Lap[]): Promise<'downloaded' | 'shared' |
   const last = entered.length ? entered.reduce((m, d) => (d > m ? d : m)) : first
 
   const head = (value: string) => ({ value, fontWeight: 'bold' as const, textColor: '#FFFFFF', backgroundColor: HEAD, wrap: true, alignVertical: 'center' as const })
-  const lapName = (l: Lap) => (l.kind === 'target' ? `${l.title} (${(l.target ?? 0).toLocaleString('en-US')}${l.unit ? ` ${l.unit}` : ''})` : l.title)
+  const changed = (l: Lap) => !!l.targets && Object.keys(l.targets).length > 1
+  const lapName = (l: Lap) => (l.kind === 'target'
+    ? `${l.title} (${changed(l) ? 'now ' : ''}${targetOn(l, day).toLocaleString('en-US')}${l.unit ? ` ${l.unit}` : ''})`
+    : l.title)
 
-  // Sheet 1: days down, laps across
-  const grid = [[head('Date'), head('Day'), ...laps.map((l) => head(lapName(l)))]]
-  for (let d = first; d <= last; d = addDays(d, 1)) {
-    const row: unknown[] = [
-      { value: parse(d), type: Date, format: 'd mmm yyyy' },
-      parse(d).toLocaleDateString('en-US', { weekday: 'short' }),
-    ]
-    for (const l of laps) {
+  // Sheet 1: laps down, days across
+  const days: string[] = []
+  for (let d = first; d <= last; d = addDays(d, 1)) days.push(d)
+  const dateRow: unknown[] = [head('Lap'), ...days.map((d) => ({ ...head(parse(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })), align: 'center' as const }))]
+  const grid: unknown[][] = [dateRow]
+  for (const l of laps) {
+    const row: unknown[] = [{ value: lapName(l), fontWeight: 'bold', wrap: true }]
+    for (const d of days) {
       if (!isOn(l, d)) { row.push(null); continue }
       const v = l.log[d]
       const pending = v === undefined && d >= day
@@ -37,7 +41,7 @@ export async function exportLaps(laps: Lap[]): Promise<'downloaded' | 'shared' |
       else if (l.kind === 'check') row.push({ value: 'Done', backgroundColor: ICE, align: 'center' })
       else row.push({ value: v, type: Number, backgroundColor: isDone(l, d) ? ICE : STEEL, align: 'center' })
     }
-    grid.push(row as never)
+    grid.push(row)
   }
 
   // Sheet 2: the laps themselves
@@ -46,13 +50,20 @@ export async function exportLaps(laps: Lap[]): Promise<'downloaded' | 'shared' |
     for (let d = l.start; d <= (last < endOf(l) ? last : endOf(l)); d = addDays(d, 1)) { run++; if (isDone(l, d)) done++ }
     return { run, done }
   }
+  // "5 from Jan 1, 10 from Jan 6" when the target changed along the way
+  const targetText = (l: Lap) => {
+    const u = l.unit ? ` ${l.unit}` : ''
+    const h = l.targets && Object.keys(l.targets).length > 1 ? Object.entries(l.targets).sort(([a], [b]) => (a < b ? -1 : 1)) : null
+    if (!h) return `${targetOn(l, day).toLocaleString('en-US')}${u}`
+    return h.map(([d, t]) => `${t.toLocaleString('en-US')}${u} from ${short(d)}`).join(', ')
+  }
   const list = [[head('Lap'), head('Each day'), head('Target'), head('Starts'), head('Ends'), head('Days running'), head('Days done')]]
   for (const l of laps) {
     const { run, done } = daysRun(l)
     list.push([
       l.title,
       l.kind === 'target' ? 'Has a target' : 'Done or not',
-      l.kind === 'target' ? `${(l.target ?? 0).toLocaleString('en-US')}${l.unit ? ` ${l.unit}` : ''}` : '',
+      l.kind === 'target' ? targetText(l) : '',
       { value: parse(l.start), type: Date, format: 'd mmm yyyy' },
       l.end ? { value: parse(l.end), type: Date, format: 'd mmm yyyy' } : `Keeps running (to ${short(endOf(l))})`,
       { value: run, type: Number },
@@ -61,10 +72,10 @@ export async function exportLaps(laps: Lap[]): Promise<'downloaded' | 'shared' |
   }
 
   const file = writeXlsxFile([
-    { data: grid as never, sheet: 'The bigger picture', stickyRowsCount: 1, stickyColumnsCount: 2,
-      columns: [{ width: 13 }, { width: 6 }, ...laps.map((l) => ({ width: Math.min(28, Math.max(12, Math.ceil(lapName(l).length / 2) + 2)) }))] },
+    { data: grid as never, sheet: 'The bigger picture', stickyRowsCount: 1, stickyColumnsCount: 1,
+      columns: [{ width: Math.min(34, Math.max(16, ...laps.map((l) => Math.ceil(lapName(l).length / 2) + 4))) }, ...days.map(() => ({ width: 7 }))] },
     { data: list as never, sheet: 'Laps', stickyRowsCount: 1,
-      columns: [{ width: 30 }, { width: 14 }, { width: 16 }, { width: 13 }, { width: 24 }, { width: 13 }, { width: 11 }] },
+      columns: [{ width: 30 }, { width: 14 }, { width: 30 }, { width: 13 }, { width: 24 }, { width: 13 }, { width: 11 }] },
   ])
   const name = `studiOne laps ${day}.xlsx`
 

@@ -1,8 +1,9 @@
 // One lap on today's list. A done / not done lap is one tap.
 // After a missed day it shows a gentle nudge (never miss twice).
 // A lap with a target opens a small sheet to enter how much you did.
+// A glowing green dot in the corner shows today's target is hit (target laps only).
 import { useLongPress } from '../hooks/useLongPress'
-import { isDone, isOn, lapScore, lapStreak, type Lap } from '../lib/laps'
+import { isDone, isOn, lapScore, lapStreak, targetOn, type Lap } from '../lib/laps'
 import { addDays, daysBetween } from '../lib/days'
 import { IconCheck, IconFlame } from './icons'
 
@@ -15,10 +16,11 @@ export default function LapRow({ lap, day, onTap, onHold, selecting, selected }:
   const v = lap.log[day]
   const hold = useLongPress(onHold ?? (() => {}))
   const dayN = daysBetween(lap.start, day) + 1
+  const target = targetOn(lap, day)
   const sub = lap.kind === 'target'
-    ? `${v === undefined ? '0' : num(v)} / ${num(lap.target ?? 0)}${lap.unit ? ` ${lap.unit}` : ''}`
+    ? `${v === undefined ? '0' : num(v)} / ${num(target)}${lap.unit ? ` ${lap.unit}` : ''}`
     : `Day ${dayN}`
-  const pct = lap.kind === 'target' && lap.target ? Math.min(1, (v ?? 0) / lap.target) : 0
+  const pct = lap.kind === 'target' && target ? Math.min(1, (v ?? 0) / target) : 0
   // Never miss twice: one missed day is fine, so the nudge only shows the
   // day after a miss, and only until today's is done. Doing part of a
   // target counts as showing up.
@@ -39,6 +41,7 @@ export default function LapRow({ lap, day, onTap, onHold, selecting, selected }:
         {lap.kind === 'target' && <span className="lap-bar"><span style={{ width: `${pct * 100}%` }} /></span>}
         {nudge && <span className="lap-nudge">Missed yesterday. Today keeps it going.</span>}
       </span>
+      {lap.kind === 'target' && v !== undefined && v >= target && target > 0 && !selecting && <span className="lap-hit" role="img" aria-label="Target hit" />}
     </button>
   )
 }

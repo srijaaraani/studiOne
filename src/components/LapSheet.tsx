@@ -2,7 +2,7 @@
 // when it starts, and when it ends (or it keeps running).
 import { useState } from 'react'
 import Sheet from './Sheet'
-import type { Lap, LapDraft } from '../lib/laps'
+import { targetOn, type Lap, type LapDraft } from '../lib/laps'
 import { IconSelect } from './icons'
 import { YEAR_END, today, short } from '../lib/days'
 
@@ -47,6 +47,9 @@ export default function LapSheet({ lap, onSave, onDelete, onClose, onSelectMany 
               onChange={(e) => setTarget(e.target.value)} placeholder="10000" aria-label="Target" />
             <input className="input" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="steps" maxLength={16} aria-label="Unit" />
           </div>
+        )}
+        {lap?.kind === 'target' && kind === 'target' && t > 0 && t !== targetOn(lap, today()) && today() > start && (
+          <p className="muted small input-top">The new target counts from today. Days before today stay measured against {targetOn(lap, today()).toLocaleString('en-US')}.</p>
         )}
 
         <p className="field-label">Starts</p>
