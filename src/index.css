@@ -601,33 +601,21 @@ thead .bp-date { z-index: 3; }
 .md-center .cell-text::placeholder { color: color-mix(in srgb, var(--bg) 55%, transparent); }
 .md-goal { font-weight: 600; font-size: 0.95rem; }
 .cell-text:focus { background: rgba(0, 0, 0, 0.12); border-radius: 10px; }
-.md-when {
-  position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
-  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
-  font-size: 0.65rem; font-weight: 600; white-space: nowrap; color: color-mix(in srgb, var(--tint) 80%, var(--text));
-  background: rgba(0, 0, 0, 0.18);
-}
-.md-when-on { background: var(--tint); color: var(--bg); }
-.md-item .cell-text { margin-bottom: 14px; }
-.md-months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-.md-months .chip { padding: 8px 0; }
-.md-sub-layout { display: flex; flex-direction: column; gap: 20px; margin-top: 8px; }
-.md-year { padding: 16px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--glass-line); }
-.md-year-head { color: var(--text); font-weight: 600; margin-bottom: 8px; }
-.md-months-row { display: grid; grid-template-columns: repeat(12, 1fr); font-size: 0.66rem; color: var(--muted); text-align: center; margin-bottom: 8px; }
-.md-months-row .md-now { color: var(--ice); font-weight: 700; }
-.md-year-row { display: block; width: 100%; text-align: left; padding: 6px 0; }
-.md-year-name { display: block; font-size: 0.8rem; color: var(--text); margin-bottom: 4px; overflow-wrap: anywhere; }
-.md-year-track { position: relative; display: block; height: 10px; border-radius: 6px; background: var(--surface-2); }
-.md-year-bar { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: var(--tint); }
-.md-year-now { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 2px; background: var(--ice); z-index: 1; }
 /* four tabs now: the round + moves out a little */
 .fab-round { left: calc(50% + 130px); }
 @media (min-width: 900px) {
   .md-overview { max-width: 620px; gap: 12px; }
-  .md-sub-layout { flex-direction: row; align-items: flex-start; }
-  .md-sub-layout > div:first-child { flex: 0 0 520px; }
-  .md-year { flex: 1; position: sticky; top: 24px; }
   .md-sub-title { font-size: 1rem; }
   .cell-text { font-size: 0.92rem; }
 }
+
+.md-item { -webkit-touch-callout: none; }
+.md-item .cell-text { margin-bottom: 0; }
+.md-micro-chip {
+  position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+  font-size: 0.66rem; font-weight: 600; white-space: nowrap; background: var(--tint); color: var(--bg);
+}
+.md-crumb { color: var(--muted); font-size: 0.9rem; margin: 0 auto 0 6px; }
+.md-detail { margin-top: 8px; }
+@media (min-width: 900px) { .md-detail { max-width: 560px; } }

@@ -73,6 +73,3 @@ export const IconDownload = (p: SVGProps<SVGSVGElement>) => (
 export const IconMandala = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><rect x="3.5" y="3.5" width="17" height="17" rx="3" /><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17" /></svg>
 )
-export const IconCalendar = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><rect x="4" y="5.5" width="16" height="14.5" rx="3" /><path d="M4 10h16M9 3.5v4M15 3.5v4" /></svg>
-)

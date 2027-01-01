@@ -5,5 +5,5 @@ export const whatsNew: string[] = [
   'A Home page for today, and a bar at the bottom to switch between Home, Stash and Laps',
   'In Laps: live progress, streaks, The bigger picture, and a gentle nudge the day after a miss',
   'Bigger screens now use the space, instead of a phone-size column',
-  'New: Mandala, your main goal with 8 sub-goals around it',
+  'New: Mandala, your main goal with 8 sub-grids around it',
 ]

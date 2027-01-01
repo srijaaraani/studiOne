@@ -1,6 +1,9 @@
-// Mandala: one main goal in the centre, 8 sub-goals around it, and each
-// sub-goal opens into its own grid of up to 8 items. An item can have an
-// optional month range for the year, shown on a Jan to Dec strip.
+// Mandala, in its own words:
+// - Grid: the whole chart on the Mandala page, the main goal in the centre
+// - Sub-grid: each of the 8 boxes around the main goal
+// - Macro-grid: the 3x3 grid that opens from a sub-grid, with 8 boxes
+// - Micro grid: an extra 3x3 grid you can add under any box of a macro-grid
+//   (press and hold, or right-click, the box)
 //
 // Like Stash and Laps, a copy is always kept on the phone, and it's backed
 // up and synced when you're signed in (one row per person, newest wins).
@@ -11,7 +14,7 @@ import { Capacitor } from '@capacitor/core'
 import { supabase } from './supabase'
 import { useStash } from './store'
 
-export type Item = { text: string; from?: number; to?: number }   // months 1 to 12
+export type Item = { text: string; micro?: string[] }            // micro grid: 8 boxes, if added
 export type Sub = { title: string; items: Item[] }                 // always 8 items
 export type Mandala = { goal: string; subs: Sub[]; updatedMs: number } // always 8 subs
 
@@ -20,6 +23,23 @@ export const COLORS = ['#A8C686', '#E3B86A', '#EFA8C8', '#9D96DE', '#F2D98A', '#
 export const CENTER = '#9FD3F2'
 
 const KEY = 'mandala-v1'
+const blank8 = () => Array.from({ length: 8 }, () => '')
+// Keep only what the chart uses now (older copies had months on items)
+const clean = (m: Mandala): Mandala => ({
+  goal: m.goal ?? '',
+  updatedMs: m.updatedMs ?? 0,
+  subs: Array.from({ length: 8 }, (_, i) => {
+    const s = m.subs?.[i]
+    return {
+      title: s?.title ?? '',
+      items: Array.from({ length: 8 }, (_, j) => {
+        const it = s?.items?.[j]
+        return it?.micro ? { text: it.text ?? '', micro: Array.from({ length: 8 }, (_, k) => it.micro![k] ?? '') } : { text: it?.text ?? '' }
+      }),
+    }
+  }),
+})
+
 const empty = (): Mandala => ({
   goal: '',
   subs: Array.from({ length: 8 }, () => ({ title: '', items: Array.from({ length: 8 }, () => ({ text: '' })) })),
@@ -32,6 +52,9 @@ type Ctx = {
   setGoal: (g: string) => void
   setSubTitle: (i: number, t: string) => void
   setItem: (i: number, j: number, patch: Partial<Item>) => void
+  addMicro: (i: number, j: number) => void
+  removeMicro: (i: number, j: number) => void
+  setMicro: (i: number, j: number, k: number, text: string) => void
 }
 const MandalaContext = createContext<Ctx | null>(null)
 
@@ -51,7 +74,7 @@ export function MandalaProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     Preferences.get({ key: KEY })
-      .then(({ value }) => { if (value) { const v = JSON.parse(value); setData(v.mandala ?? v); setOwner(v.ownerId) } })
+      .then(({ value }) => { if (value) { const v = JSON.parse(value); setData(clean(v.mandala ?? v)); setOwner(v.ownerId) } })
       .catch(() => {})
       .finally(() => { loaded.current = true; setReady(true) })
   }, [])
@@ -70,7 +93,7 @@ export function MandalaProvider({ children }: { children: ReactNode }) {
       if (error) throw error
       const remote = rows?.[0] as { data: Mandala; updated_ms: number } | undefined
       if (remote && remote.updated_ms > local.updatedMs) {
-        if (ref.current.updatedMs <= local.updatedMs) setData({ ...remote.data, updatedMs: remote.updated_ms })
+        if (ref.current.updatedMs <= local.updatedMs) setData(clean({ ...remote.data, updatedMs: remote.updated_ms }))
       } else if (local.updatedMs > 0 && (!remote || local.updatedMs > remote.updated_ms)) {
         const { error: e } = await supabase.from('mandala').upsert({ data: local, updated_ms: local.updatedMs }, { onConflict: 'user_id' })
         if (e) throw e
@@ -123,7 +146,18 @@ export function MandalaProvider({ children }: { children: ReactNode }) {
       subs: m.subs.map((s, k) => (k === i ? { ...s, items: s.items.map((it, n) => (n === j ? { ...it, ...patch } : it)) } : s)),
     })), [change])
 
-  const value = useMemo(() => ({ mandala: data, mandalaSynced, setGoal, setSubTitle, setItem }), [data, mandalaSynced, setGoal, setSubTitle, setItem])
+  const mapItem = useCallback((i: number, j: number, fn: (it: Item) => Item) =>
+    change((m) => ({
+      ...m,
+      subs: m.subs.map((s, k) => (k === i ? { ...s, items: s.items.map((it, n) => (n === j ? fn(it) : it)) } : s)),
+    })), [change])
+  const addMicro = useCallback((i: number, j: number) => mapItem(i, j, (it) => (it.micro ? it : { ...it, micro: blank8() })), [mapItem])
+  const removeMicro = useCallback((i: number, j: number) => mapItem(i, j, (it) => ({ text: it.text })), [mapItem])
+  const setMicro = useCallback((i: number, j: number, k: number, text: string) =>
+    mapItem(i, j, (it) => ({ ...it, micro: (it.micro ?? blank8()).map((t, n) => (n === k ? text : t)) })), [mapItem])
+
+  const value = useMemo(() => ({ mandala: data, mandalaSynced, setGoal, setSubTitle, setItem, addMicro, removeMicro, setMicro }),
+    [data, mandalaSynced, setGoal, setSubTitle, setItem, addMicro, removeMicro, setMicro])
   return <MandalaContext.Provider value={value}>{children}</MandalaContext.Provider>
 }
 
@@ -135,5 +169,3 @@ export function useMandala() {
 
 // The 3x3 order: the centre is index 4, the 8 around it fill the rest
 export const AROUND = [0, 1, 2, 3, 5, 6, 7, 8]
-export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-export const monthRange = (it: Item) => (it.from ? (it.to && it.to !== it.from ? `${MONTHS[it.from - 1]} to ${MONTHS[it.to - 1]}` : MONTHS[it.from - 1]) : '')
