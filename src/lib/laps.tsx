@@ -13,13 +13,14 @@ import { Capacitor } from '@capacitor/core'
 import { supabase } from './supabase'
 import { useStash, newId } from './store'
 import { syncLaps, missingTable } from './lapsSync'
-import { YEAR_END, addDays, parse, ymd } from './days'
+import { YEAR_END, addDays, parse, ymd, today } from './days'
 
 export type Lap = {
   id: string
   title: string
   kind: 'check' | 'target'
-  target?: number
+  target?: number         // the target now
+  targets?: Record<string, number>  // target history: day it started -> target (see targetOn)
   unit?: string           // like "steps" or "minutes"
   start: string           // "2027-01-04"
   end?: string            // none = keeps running until YEAR_END
@@ -36,10 +37,22 @@ type Data = { laps: Lap[]; ownerId?: string }
 
 export const endOf = (l: Lap) => l.end ?? YEAR_END
 export const isOn = (l: Lap, day: string) => l.start <= day && day <= endOf(l)
+// The target that held on a day. When a target changes, days before the
+// change keep the old target and only days from the change on use the new one.
+export function targetOn(l: Lap, day: string) {
+  const h = l.targets
+  if (!h) return l.target ?? 0
+  const keys = Object.keys(h).sort()
+  if (!keys.length) return l.target ?? 0
+  let t = h[keys[0]]
+  for (const k of keys) { if (k <= day) t = h[k]; else break }
+  return t
+}
+
 export const isDone = (l: Lap, day: string) => {
   const v = l.log[day]
   if (v === undefined) return false
-  return l.kind === 'check' ? v >= 1 : v >= (l.target ?? 0)
+  return l.kind === 'check' ? v >= 1 : v >= targetOn(l, day)
 }
 
 // How much of a lap got done on a day, from 0 to 1.
@@ -48,7 +61,8 @@ export function lapScore(l: Lap, day: string) {
   const v = l.log[day]
   if (v === undefined) return 0
   if (l.kind === 'check') return v >= 1 ? 1 : 0
-  return l.target ? Math.min(1, v / l.target) : 0
+  const t = targetOn(l, day)
+  return t ? Math.min(1, v / t) : 0
 }
 
 // A day's progress across every lap running that day
@@ -208,8 +222,21 @@ export function LapsProvider({ children }: { children: ReactNode }) {
     })
   }, [change])
 
+  // A new target counts from today on; earlier days keep the target they had.
+  // Before the lap has started, or on its first day, it simply replaces it.
+  const nextTargets = (l: Lap, d: LapDraft): Lap['targets'] => {
+    if (d.kind !== 'target' || l.kind !== 'target') return undefined
+    const from = today()
+    if (from <= d.start) return undefined
+    const had = l.targets && Object.keys(l.targets).length ? l.targets : { [l.start]: l.target ?? 0 }
+    if (d.target === targetOn(l, from)) return l.targets
+    return { ...had, [from]: d.target ?? 0 }
+  }
   const editLap = useCallback((id: string, d: LapDraft) => {
-    change((x) => ({ ...x, laps: x.laps.map((l) => (l.id === id ? { ...l, ...clean(d), updatedMs: Date.now() } : l)) }))
+    change((x) => ({
+      ...x,
+      laps: x.laps.map((l) => (l.id === id ? { ...l, ...clean(d), targets: nextTargets(l, clean(d)), updatedMs: Date.now() } : l)),
+    }))
   }, [change])
 
   const deleteLap = useCallback((id: string) => {

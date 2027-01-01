@@ -625,3 +625,48 @@ thead .bp-date { z-index: 3; }
 .md-micro .md-center { background: color-mix(in srgb, var(--tint) 85%, var(--bg)); border: 1px solid var(--tint); color: var(--bg); }
 /* Micro grid: the 8 outer boxes get a dotted outline, the centre stays solid */
 .md-micro .md-item { border: 2.5px dotted var(--tint); }
+/* Today's target hit (or done): a small glowing green dot in the card's corner */
+.lap-row { position: relative; }
+.lap-hit {
+  position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%;
+  background: #5BE38A; box-shadow: 0 0 6px 2px rgba(91, 227, 138, 0.55), 0 0 14px 4px rgba(91, 227, 138, 0.25);
+  animation: hitglow 2.4s ease-in-out infinite;
+}
+@keyframes hitglow { 50% { box-shadow: 0 0 4px 1px rgba(91, 227, 138, 0.45), 0 0 9px 2px rgba(91, 227, 138, 0.15); } }
+@media (prefers-reduced-motion: reduce) { .lap-hit { animation: none; } }
+
+/* The bigger picture, laps as rows and days as columns */
+.bp-rows thead th { background: var(--bg); }
+.bp-rows .bp-corner, .bp-rows .bp-name { position: sticky; left: 0; background: var(--bg); }
+.bp-rows .bp-corner { z-index: 4; }
+.bp-rows .bp-name { z-index: 1; padding: 0 10px 0 4px; text-align: left; font-weight: 500; color: var(--ice); font-size: 0.78rem; }
+.bp-rows .bp-name span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+.bp-months th { text-align: left; padding: 6px 0 2px; color: var(--blue); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; white-space: nowrap; }
+.bp-months th span { position: sticky; left: calc(var(--bp-name) + 8px); padding-left: 4px; }
+.bp-days th { top: 24px; padding: 2px 0 6px; text-align: center; font-weight: 500; color: var(--text); font-size: 0.78rem; line-height: 1.1; }
+.bp-days th span { display: block; color: var(--muted); font-size: 0.62rem; font-weight: 400; }
+.bp-days th.bp-today { color: var(--ice); }
+.bp-days th.bp-today span { color: var(--ice); }
+.bp-rows .bp-cell button { font-size: 0.64rem; }
+.bp-rows .bp-now.bp-open button { outline: 1.5px dashed var(--blue); outline-offset: -1.5px; }
+.bp-rows tbody tr { height: 38px; }
+.bp-rows.bp-table { table-layout: fixed; min-width: 0; }
+.bp-months th { overflow: visible; }
+/* No gaps between cells, so the sticky names and dates cover what scrolls under them */
+.bp-rows.bp-table { border-spacing: 0; }
+.bp-rows td.bp-cell, .bp-rows td.bp-cell.bp-done, .bp-rows td.bp-cell.bp-part, .bp-rows td.bp-cell.bp-open, .bp-rows td.bp-cell.bp-miss { background: transparent; padding: 2px; height: auto; }
+.bp-rows .bp-cell button { height: 32px; border-radius: 8px; }
+.bp-rows .bp-open button { background: var(--surface-2); }
+.bp-rows .bp-done button { background: var(--ice); color: var(--bg); }
+.bp-rows .bp-part button { background: var(--steel); color: var(--text); }
+.bp-rows .bp-miss button { background: transparent; color: var(--ice); box-shadow: inset 0 0 0 1.5px var(--ice); opacity: 0.75; }
+.bp-rows .bp-name { padding: 2px 10px 2px 4px; }
+.bp-days th { top: 22px; }
+.bp-rows thead .bp-months th { height: 22px; padding: 0; vertical-align: middle; }
+.bp-rows thead .bp-days th { top: 22px; }
+/* One date header per column, "Jan 1" */
+.bp-rows thead .bp-days th { top: 0; height: 30px; padding: 0; white-space: nowrap; font-size: 0.72rem; }
+/* Brighter green with a soft blurred glow */
+.lap-hit { width: 9px; height: 9px; background: #3BFF6B; box-shadow: 0 0 6px 2px rgba(59, 255, 107, 0.65), 0 0 16px 6px rgba(59, 255, 107, 0.28); }
+.lap-hit::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: rgba(59, 255, 107, 0.35); filter: blur(6px); z-index: -1; }
+@keyframes hitglow { 50% { box-shadow: 0 0 4px 1px rgba(59, 255, 107, 0.5), 0 0 10px 3px rgba(59, 255, 107, 0.18); } }

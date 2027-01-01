@@ -2,7 +2,7 @@
 // "Hit the target" is one tap; or type the real amount.
 import { useState } from 'react'
 import Sheet from './Sheet'
-import type { Lap } from '../lib/laps'
+import { targetOn, type Lap } from '../lib/laps'
 
 export default function LapLogSheet({ lap, day, onSet, onClose }: {
   lap: Lap; day: string; onSet: (v: number | undefined) => void; onClose: () => void
@@ -12,10 +12,11 @@ export default function LapLogSheet({ lap, day, onSet, onClose }: {
   const n = Number(amount)
   const ok = amount.trim() !== '' && Number.isFinite(n) && n >= 0
   const unit = lap.unit ? ` ${lap.unit}` : ''
+  const target = targetOn(lap, day)
   return (
     <Sheet title={lap.title} onClose={onClose}>
-      <p className="muted">Target: {(lap.target ?? 0).toLocaleString('en-US')}{unit}</p>
-      <button className="btn btn-primary btn-full" onClick={() => onSet(lap.target ?? 0)}>Hit the target</button>
+      <p className="muted">Target: {target.toLocaleString('en-US')}{unit}</p>
+      <button className="btn btn-primary btn-full" onClick={() => onSet(target)}>Hit the target</button>
       <form onSubmit={(e) => { e.preventDefault(); if (ok) onSet(n) }}>
         <p className="field-label">Or how much you actually did</p>
         <div className="amount-row">
