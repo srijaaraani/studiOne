@@ -628,3 +628,5 @@ thead .bp-date { z-index: 3; }
   animation: none;
 }
 .lap-hit::after { display: none; }
+/* A clearer green, still soft */
+.lap-hit { background: #6EDC8C; box-shadow: 0 0 8px 1px rgba(110, 220, 140, 0.45); }
