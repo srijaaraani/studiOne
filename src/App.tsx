@@ -12,6 +12,8 @@ import Dashboard from './screens/Dashboard'
 import LapsScreen from './screens/Laps'
 import NavBar from './components/NavBar'
 import { LapsProvider } from './lib/laps'
+import { MandalaProvider } from './lib/mandala'
+import { MandalaHome, MandalaSub } from './screens/MandalaScreen'
 import GroupScreen from './screens/GroupScreen'
 import SaveSheet from './components/SaveSheet'
 import AccountSheet from './components/AccountSheet'
@@ -122,10 +124,12 @@ function Shell() {
         <Route path="/" element={<Dashboard onAccount={() => setAccount('signin')} />} />
         <Route path="/stash" element={<Home onAdd={add} onAccount={() => setAccount('signin')} toast={toast} />} />
         <Route path="/laps" element={<LapsScreen toast={toast} />} />
+        <Route path="/mandala" element={<MandalaHome />} />
+        <Route path="/mandala/:id" element={<MandalaSub />} />
         <Route path="/g/:id" element={<GroupScreen onAdd={add} toast={toast} />} />
         <Route path="*" element={<Dashboard onAccount={() => setAccount('signin')} />} />
       </Routes>
-      {!pathname.startsWith('/g/') && <NavBar />}
+      {!pathname.startsWith('/g/') && !pathname.startsWith('/mandala/') && <NavBar />}
       {save && (
         <SaveSheet
           sharedText={save.shared?.text}
@@ -150,7 +154,9 @@ export default function App() {
   return (
     <StashProvider>
       <LapsProvider>
-        <Shell />
+        <MandalaProvider>
+          <Shell />
+        </MandalaProvider>
       </LapsProvider>
     </StashProvider>
   )

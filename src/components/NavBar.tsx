@@ -1,12 +1,13 @@
-// The floating bar at the bottom: Home, Stash and Laps.
+// The floating bar at the bottom: Home, Stash, Laps and Mandala.
 // The open tab sits in a white circle.
 import { NavLink } from 'react-router-dom'
-import { IconHome, IconLaps, IconStash } from './icons'
+import { IconHome, IconLaps, IconMandala, IconStash } from './icons'
 
 const tabs = [
   { to: '/', label: 'Home', icon: <IconHome /> },
   { to: '/stash', label: 'Stash', icon: <IconStash /> },
   { to: '/laps', label: 'Laps', icon: <IconLaps /> },
+  { to: '/mandala', label: 'Mandala', icon: <IconMandala /> },
 ]
 
 export default function NavBar() {
