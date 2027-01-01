@@ -633,3 +633,5 @@ thead .bp-date { z-index: 3; }
 /* The bigger picture is one full sheet that ends just above the bottom bar */
 .bp.bp-sheet { background: var(--bg); border-radius: 16px; }
 .bp-rows .bp-ahead button { cursor: default; }
+/* More room before the lap names, away from the sheet's edge */
+.bp-rows .bp-name { padding-left: 16px; }

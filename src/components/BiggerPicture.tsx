@@ -19,7 +19,7 @@ function nameWidth(laps: Lap[]) {
     const words = l.title.split(/\s+/)
     const longest = Math.max(...words.map((w) => ctx!.measureText(w).width))
     const half = ctx.measureText(l.title).width / 2
-    need = Math.max(need, Math.ceil(Math.max(longest, half * 1.2)) + 28)
+    need = Math.max(need, Math.ceil(Math.max(longest, half * 1.2)) + 40)
   }
   return Math.min(NAME_MAX, need)
 }
