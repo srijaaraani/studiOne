@@ -1,9 +1,10 @@
 // The bigger picture: every lap as a row and every day as a column, each
 // headed with its date ("Jan 1"), so you can see the laps stack up over time.
-// It opens scrolled to today. Tap a past or today's cell to fix it.
+// It runs 3 months ahead of today and opens on today. Tap a past or today's
+// cell to fix it; days ahead stay empty until they come.
 import { useEffect, useRef } from 'react'
-import { isOn, isDone, lapScore, type Lap } from '../lib/laps'
-import { addDays, parse, today, daysBetween } from '../lib/days'
+import { isOn, isDone, lapScore, endOf, type Lap } from '../lib/laps'
+import { addDays, parse, today, daysBetween, ymd } from '../lib/days'
 import { IconCheck } from './icons'
 
 // The name column is wide enough for the longest name in two lines at most
@@ -28,16 +29,24 @@ const compact = (n: number) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : Str
 export default function BiggerPicture({ laps, onCell }: { laps: Lap[]; onCell: (l: Lap, day: string) => void }) {
   const day = today()
   const scroller = useRef<HTMLDivElement>(null)
+  // The sheet runs from the first lap's start to 3 months ahead of today
+  // (or the last day any lap runs, if that's sooner). It moves forward each
+  // day. Days ahead are only drawn, empty, and nothing is stored for them.
   const first = laps.reduce((m, l) => (l.start < m ? l.start : m), day)
-  const n = Math.max(1, daysBetween(first, day) + 1)
+  const ahead3 = (() => { const d = parse(day); d.setMonth(d.getMonth() + 3); return ymd(d) })()
+  const lastRun = laps.reduce((m, l) => (endOf(l) > m ? endOf(l) : m), day)
+  const last = lastRun < ahead3 ? lastRun : ahead3
+  const n = Math.max(1, daysBetween(first, last) + 1)
   const days = Array.from({ length: n }, (_, i) => addDays(first, i))
   // Each date is one header, like "Jan 1"
   const label = (d: string) => parse(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
   const nw = nameWidth(laps)
-  useEffect(() => { const s = scroller.current; if (s) s.scrollLeft = s.scrollWidth }, [])
+  // Open on today, with the few days before it in view
+  const todayAt = daysBetween(first, day)
+  useEffect(() => { const s = scroller.current; if (s) s.scrollLeft = Math.max(0, (todayAt - 3) * DAY) }, [todayAt])
 
   return (
-    <div className="bp" ref={scroller} style={{ '--bp-name': `${nw}px` } as React.CSSProperties}>
+    <div className="bp bp-sheet" ref={scroller} style={{ '--bp-name': `${nw}px` } as React.CSSProperties}>
       <table className="bp-table bp-rows" style={{ width: nw + days.length * DAY }}>
         <colgroup>
           <col style={{ width: nw }} />
@@ -58,9 +67,10 @@ export default function BiggerPicture({ laps, onCell }: { laps: Lap[]; onCell: (
                 const done = isDone(l, d)
                 const v = l.log[d]
                 const state = done ? 'bp-done' : v !== undefined && lapScore(l, d) > 0 ? 'bp-part' : d < day ? 'bp-miss' : 'bp-open'
+                const ahead = d > day
                 return (
-                  <td key={d} className={`bp-cell ${state} ${d === day ? 'bp-now' : ''}`}>
-                    <button type="button" onClick={() => onCell(l, d)} aria-label={`${l.title}, ${d}`}>
+                  <td key={d} className={`bp-cell ${state} ${d === day ? 'bp-now' : ''} ${ahead ? 'bp-ahead' : ''}`}>
+                    <button type="button" onClick={() => onCell(l, d)} aria-label={`${l.title}, ${d}`} disabled={ahead}>
                       {l.kind === 'check' ? (done ? <IconCheck width={14} height={14} /> : null) : (v !== undefined ? compact(v) : null)}
                     </button>
                   </td>
