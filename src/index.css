@@ -620,3 +620,7 @@ thead .bp-date { z-index: 3; }
 .md-crumb { color: var(--muted); font-size: 0.9rem; margin: 0 auto 0 6px; }
 .md-detail { margin-top: 8px; }
 @media (min-width: 900px) { .md-detail { max-width: 560px; } }
+/* Inside a micro grid the boxes are hollow: just the sub-grid's colour as the outline */
+.md-micro .md-box { background: transparent; border: 1.5px solid color-mix(in srgb, var(--tint) 80%, transparent); }
+.md-micro .md-center { border-width: 2.5px; border-color: var(--tint); color: var(--tint); }
+.md-micro .md-center .cell-text::placeholder { color: color-mix(in srgb, var(--tint) 60%, transparent); }
