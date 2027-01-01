@@ -624,3 +624,5 @@ thead .bp-date { z-index: 3; }
 .md-micro .md-box { background: transparent; border: 1.5px solid color-mix(in srgb, var(--tint) 80%, transparent); }
 .md-micro .md-center { border-width: 2.5px; border-color: var(--tint); color: var(--tint); }
 .md-micro .md-center .cell-text::placeholder { color: color-mix(in srgb, var(--tint) 60%, transparent); }
+/* Micro grid: the 8 outer boxes get a dotted outline, the centre stays solid */
+.md-micro .md-item { border: 2.5px dotted var(--tint); }
