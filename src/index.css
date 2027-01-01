@@ -622,7 +622,6 @@ thead .bp-date { z-index: 3; }
 @media (min-width: 900px) { .md-detail { max-width: 560px; } }
 /* Inside a micro grid the boxes are hollow: just the sub-grid's colour as the outline */
 .md-micro .md-box { background: transparent; border: 1.5px solid color-mix(in srgb, var(--tint) 80%, transparent); }
-.md-micro .md-center { border-width: 2.5px; border-color: var(--tint); color: var(--tint); }
-.md-micro .md-center .cell-text::placeholder { color: color-mix(in srgb, var(--tint) 60%, transparent); }
+.md-micro .md-center { background: color-mix(in srgb, var(--tint) 85%, var(--bg)); border: 1px solid var(--tint); color: var(--bg); }
 /* Micro grid: the 8 outer boxes get a dotted outline, the centre stays solid */
 .md-micro .md-item { border: 2.5px dotted var(--tint); }
