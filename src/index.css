@@ -621,3 +621,10 @@ thead .bp-date { z-index: 3; }
 .lap-hit { width: 9px; height: 9px; background: #3BFF6B; box-shadow: 0 0 6px 2px rgba(59, 255, 107, 0.65), 0 0 16px 6px rgba(59, 255, 107, 0.28); }
 .lap-hit::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: rgba(59, 255, 107, 0.35); filter: blur(6px); z-index: -1; }
 @keyframes hitglow { 50% { box-shadow: 0 0 4px 1px rgba(59, 255, 107, 0.5), 0 0 10px 3px rgba(59, 255, 107, 0.18); } }
+/* Softer dot: pastel light green, a little bigger, lined up with the title */
+.lap-hit {
+  top: 19px; right: 19px; width: 14px; height: 14px;
+  background: #A9E4BC; box-shadow: 0 0 8px 1px rgba(169, 228, 188, 0.35);
+  animation: none;
+}
+.lap-hit::after { display: none; }
