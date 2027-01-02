@@ -14,7 +14,8 @@ import { Capacitor } from '@capacitor/core'
 import { supabase } from './supabase'
 import { useStash } from './store'
 
-export type Item = { text: string; micro?: string[]; done?: boolean } // micro grid: 8 boxes, if added; done = achieved
+// micro grid: 8 boxes, if added; done = achieved; microDone = which micro boxes are achieved
+export type Item = { text: string; micro?: string[]; done?: boolean; microDone?: boolean[] }
 export type Sub = { title: string; items: Item[] }                 // always 8 items
 export type Mandala = { goal: string; subs: Sub[]; updatedMs: number } // always 8 subs
 
@@ -35,6 +36,7 @@ const clean = (m: Mandala): Mandala => ({
       items: Array.from({ length: 8 }, (_, j) => {
         const it = s?.items?.[j]
         const base: Item = it?.micro ? { text: it.text ?? '', micro: Array.from({ length: 8 }, (_, k) => it.micro![k] ?? '') } : { text: it?.text ?? '' }
+        if (base.micro && it?.microDone?.some(Boolean)) base.microDone = Array.from({ length: 8 }, (_, k) => !!it.microDone![k])
         return it?.done && base.text ? { ...base, done: true } : base
       }),
     }
@@ -56,6 +58,7 @@ type Ctx = {
   addMicro: (i: number, j: number) => void
   removeMicro: (i: number, j: number) => void
   setMicro: (i: number, j: number, k: number, text: string) => void
+  setMicroDone: (i: number, j: number, k: number, done: boolean) => void
 }
 const MandalaContext = createContext<Ctx | null>(null)
 
@@ -156,9 +159,11 @@ export function MandalaProvider({ children }: { children: ReactNode }) {
   const removeMicro = useCallback((i: number, j: number) => mapItem(i, j, (it) => (it.done ? { text: it.text, done: true } : { text: it.text })), [mapItem])
   const setMicro = useCallback((i: number, j: number, k: number, text: string) =>
     mapItem(i, j, (it) => ({ ...it, micro: (it.micro ?? blank8()).map((t, n) => (n === k ? text : t)) })), [mapItem])
+  const setMicroDone = useCallback((i: number, j: number, k: number, done: boolean) =>
+    mapItem(i, j, (it) => ({ ...it, microDone: Array.from({ length: 8 }, (_, n) => (n === k ? done : !!it.microDone?.[n])) })), [mapItem])
 
-  const value = useMemo(() => ({ mandala: data, mandalaSynced, setGoal, setSubTitle, setItem, addMicro, removeMicro, setMicro }),
-    [data, mandalaSynced, setGoal, setSubTitle, setItem, addMicro, removeMicro, setMicro])
+  const value = useMemo(() => ({ mandala: data, mandalaSynced, setGoal, setSubTitle, setItem, addMicro, removeMicro, setMicro, setMicroDone }),
+    [data, mandalaSynced, setGoal, setSubTitle, setItem, addMicro, removeMicro, setMicro, setMicroDone])
   return <MandalaContext.Provider value={value}>{children}</MandalaContext.Provider>
 }
 

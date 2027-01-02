@@ -1,4 +1,5 @@
 // Stash: all your groups of saved links.
+import TopBar from '../components/TopBar'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStash, type Group, type LinkItem } from '../lib/store'
@@ -51,19 +52,7 @@ export default function Home({ onAdd, onAccount, toast }: { onAdd: () => void; o
 
   return (
     <div className="screen">
-      <header className="topbar">
-        <span className="brand">studiOne</span>
-        {syncEnabled && (
-          <button className={`account-btn ${session ? '' : 'account-btn-out'}`} onClick={onAccount} aria-label={session ? 'Your account' : 'Sign in'}>
-            {session ? (
-              <>
-                <span className={`sync-dot sync-${syncState}`} />
-                {(session.user.email ?? '?').charAt(0).toUpperCase()}
-              </>
-            ) : 'Sign in'}
-          </button>
-        )}
-      </header>
+      <TopBar />
 
       <div className="screen-head">
         <h1>Stash</h1>
@@ -110,7 +99,7 @@ export default function Home({ onAdd, onAccount, toast }: { onAdd: () => void; o
           { label: 'Delete groups', icon: <IconTrash />, onClick: () => setConfirmBulk(true), danger: true },
         ]} />
       ) : (
-        <button className="fab fab-nav" type="button" aria-label="Add a link" onClick={onAdd}>+</button>
+        <button className="fab-dock" type="button" aria-label="Add a link" onClick={onAdd}>+</button>
       )}
 
       {confirmBulk && (

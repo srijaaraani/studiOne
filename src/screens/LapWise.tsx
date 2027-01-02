@@ -2,11 +2,12 @@
 // search or from "View lap progress" on a lap's edit sheet; both open this
 // same page. High level only: days you showed up, streaks, and for a target
 // lap one line per target it has had.
+import TopBar from '../components/TopBar'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useLaps, lapStats, endOf } from '../lib/laps'
 import { today, short, daysBetween, YEAR_END } from '../lib/days'
-import { IconBack, IconFlame } from '../components/icons'
+import { IconFlame } from '../components/icons'
 
 const num = (n: number) => n.toLocaleString('en-US')
 
@@ -27,7 +28,7 @@ export default function LapWise() {
   const back = () => (window.history.length > 1 ? nav(-1) : nav('/laps'))
   if (!lap) return (
     <div className="screen">
-      <header className="topbar"><button className="icon-btn back-btn" onClick={() => nav('/laps')} aria-label="Back"><IconBack /></button></header>
+      <TopBar back={() => nav('/laps')} />
       <p className="muted">That lap isn't here any more.</p>
     </div>
   )
@@ -40,7 +41,7 @@ export default function LapWise() {
 
   return (
     <div className="screen">
-      <header className="topbar"><button className="icon-btn back-btn" onClick={back} aria-label="Back"><IconBack /></button></header>
+      <TopBar back={back} />
       <div className="screen-head">
         <p className="label lw-kicker">Lap-wise</p>
         <h1>{lap.title}</h1>

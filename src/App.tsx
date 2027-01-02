@@ -2,7 +2,9 @@
 // and listening for links shared from other apps.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
-import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
+import { Capacitor } from '@capacitor/core'
+import { AccountContext } from './lib/account'
+import { currentTheme, setBarIcons } from './lib/theme'
 import { App as CapApp } from '@capacitor/app'
 import { StashProvider, useStash } from './lib/store'
 import { ShareIn, type SharedData } from './lib/shareIn'
@@ -82,10 +84,8 @@ function Shell() {
     window.history.replaceState(null, '', window.location.pathname + window.location.hash)
   }, [ready])
 
-  // Light status bar icons on the dark background
-  useEffect(() => {
-    if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => {})
-  }, [])
+  // Status bar icons to match light or dark
+  useEffect(() => { setBarIcons(currentTheme()) }, [])
 
   // Android back button: close the sheet, go back, or leave the app
   useEffect(() => {
@@ -116,13 +116,14 @@ function Shell() {
   }
 
   const add = () => setSave({ fromShare: false })
+  const openAccount = useCallback(() => setAccount('signin'), [])
 
   if (!ready) return <div className="screen" />
 
   return (
-    <>
+    <AccountContext.Provider value={openAccount}>
       <Routes>
-        <Route path="/" element={<Dashboard onAccount={() => setAccount('signin')} />} />
+        <Route path="/" element={<Dashboard />} />
         <Route path="/stash" element={<Home onAdd={add} onAccount={() => setAccount('signin')} toast={toast} />} />
         <Route path="/laps" element={<LapsScreen toast={toast} />} />
         <Route path="/laps/:id" element={<LapWise />} />
@@ -130,7 +131,7 @@ function Shell() {
         <Route path="/mandala/:id" element={<MandalaMacro />} />
         <Route path="/mandala/:id/:item" element={<MandalaMicro />} />
         <Route path="/g/:id" element={<GroupScreen onAdd={add} toast={toast} />} />
-        <Route path="*" element={<Dashboard onAccount={() => setAccount('signin')} />} />
+        <Route path="*" element={<Dashboard />} />
       </Routes>
       {!pathname.startsWith('/g/') && !pathname.startsWith('/mandala/') && !pathname.startsWith('/laps/') && <NavBar />}
       {save && (
@@ -149,7 +150,7 @@ function Shell() {
       )}
       {account && <AccountSheet startWith={account} onClose={() => setAccount(false)} toast={toast} />}
       <div className={`toast ${toastMsg ? 'toast-on' : ''}`} role="status">{toastMsg}</div>
-    </>
+    </AccountContext.Provider>
   )
 }
 

@@ -760,3 +760,107 @@ thead .bp-date { z-index: 3; }
 }
 .theme-btn:active { transform: scale(0.92); }
 :root[data-theme="light"] .lw-tag-miss { color: #C2605A; }
+
+/* ---- UI layout round (Jan 2) ---- */
+/* Top bar on every page: back (if any) and studiOne on the left; the
+   light/dark switch and Sign in on the right */
+.top-left { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.top-right { display: flex; align-items: center; gap: 8px; flex: none; }
+
+/* The round +: same size as the open tab's circle, just right of the bottom
+   bar. On pages with no bottom bar it sits in the middle. */
+.fab-dock {
+  position: fixed; z-index: 4; bottom: calc(23px + var(--bottom)); left: calc(50% + 130px);
+  width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--bg); font-size: 1.6rem; line-height: 1;
+  box-shadow: 0 10px 24px -10px var(--shadow);
+  transition: transform 0.25s var(--ease); animation: pop 0.5s var(--ease) 0.2s both;
+}
+.fab-dock:active { transform: scale(0.93); }
+.fab-dock-center { left: 0; right: 0; margin: 0 auto; }
+/* Laptops: the bottom bar and the + sit a little higher */
+@media (min-width: 900px) {
+  .navbar { bottom: calc(32px + var(--bottom)); }
+  .fab-dock { bottom: calc(39px + var(--bottom)); }
+  .screen { padding-bottom: calc(170px + var(--bottom)); }
+  .screen.screen-wide { padding-bottom: calc(112px + var(--bottom)); }
+}
+
+/* Home: a bento board that fills the page and ends just above the bottom bar */
+.screen.screen-bento { height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding-bottom: calc(98px + var(--bottom)); }
+@media (max-width: 599px) { .screen.screen-bento { height: calc(100dvh / 0.9); } }
+.screen-bento .screen-head { margin-bottom: 16px; }
+.bento {
+  flex: 1; min-height: 0; display: grid; gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "laps laps" "prog prog" "mand stash" "go go";
+}
+.bento-tile { margin: 0 !important; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.bento-laps { grid-area: laps; }
+.bento-stash { grid-area: stash; }
+.bento-progress { grid-area: prog; }
+.bento-mandala { grid-area: mand; }
+.bento-go { grid-area: go; }
+.bento-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.bento-scroll::-webkit-scrollbar { display: none; }
+.bento-laps .dash-head, .bento-stash .dash-head, .bento-mandala .dash-head { margin-bottom: 10px; }
+.bento-progress .progress { margin: 0; height: 100%; }
+.bento-fill { height: 100%; margin: 0; }
+.bento-link { display: flex; }
+.bento-groups { display: flex; flex-direction: column; gap: 6px; }
+.bento-group {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 12px; background: var(--surface-2); font-size: 0.85rem;
+}
+.bento-group-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.bento-md { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; justify-content: center; }
+.bento-md-grid { display: grid; grid-template-columns: repeat(3, 18px); gap: 4px; }
+.bento-md-cell {
+  width: 18px; height: 18px; border-radius: 5px;
+  background:
+    linear-gradient(to top, var(--tint) var(--fill, 0%), transparent var(--fill, 0%)),
+    color-mix(in srgb, var(--tint) 28%, var(--surface));
+}
+.bento-md-center { background: var(--tint); }
+.bento-md-goal { font-size: 0.8rem; font-weight: 500; text-align: center; color: var(--text); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.bento-go { justify-content: center; gap: 2px; }
+.bento-go-head { display: flex; align-items: center; justify-content: space-between; }
+@media (min-width: 900px) {
+  .screen.screen-bento { padding-bottom: calc(118px + var(--bottom)); }
+  .bento {
+    gap: 16px;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-areas: "laps laps stash" "prog mand go";
+  }
+  .bento-progress .progress { flex-direction: column; align-items: stretch; justify-content: center; gap: 14px; padding: 18px; }
+  .bento-progress .progress-week { align-items: stretch; }
+  .bento-progress .bars { justify-content: space-between; }
+  .bento-progress .progress-week-label { text-align: center; }
+  .bento-md-grid { grid-template-columns: repeat(3, 34px); gap: 6px; }
+  .bento-md-cell { width: 34px; height: 34px; border-radius: 9px; }
+  .bento-md-goal { font-size: 0.95rem; }
+  .bento-go { justify-content: flex-end; }
+  .bento-go-head { font-size: 1.15rem; }
+}
+
+/* Light theme: a deeper green for the hit dot */
+:root[data-theme="light"] .lap-hit { background: #2E9A58; box-shadow: 0 0 8px 1px rgba(46, 154, 88, 0.35); }
+
+/* Mandala: every page keeps the same header, so the grid stays put */
+.md-head p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.md-path { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.md-path a { color: inherit; }
+.md-sep { margin: 0 0.3em; font-weight: 500; }
+.md-detail { margin-top: 0; }
+@media (min-width: 900px) { .md-detail { max-width: 620px; gap: 12px; } }
+/* The sub-grid fill: how many of its 8 boxes are achieved, clearer level */
+.md-overview .md-sub {
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--tint) 52%, var(--surface)) var(--fill, 0%), transparent var(--fill, 0%)),
+    color-mix(in srgb, var(--tint) 16%, var(--surface));
+}
+.bento-go { align-items: stretch; }
+.bento-go .dash-head { color: inherit; }
+.screen-head h1.md-path { color: var(--muted); }

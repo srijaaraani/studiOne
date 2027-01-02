@@ -1,5 +1,6 @@
 // Laps: today's laps to tick off, Lap-wise to see how each one is going,
 // and The bigger picture.
+import TopBar from '../components/TopBar'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLaps, isOn, isDone, lapStats, everMarked, type Lap } from '../lib/laps'
@@ -99,7 +100,7 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
 
   return (
     <div className={`screen ${view === 'big' ? 'screen-wide' : ''}`} {...swipe}>
-      <header className="topbar"><span className="brand">studiOne</span></header>
+      <TopBar />
       <div className="screen-head">
         <h1>{view === 'big' ? 'The bigger picture' : 'Laps'}</h1>
         <p className="muted">{long(day)}</p>
@@ -143,7 +144,6 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
         <div className="laps-layout">
           <div className="laps-side">
             <LapProgress laps={laps} day={day} />
-            {!selecting && <button type="button" className="btn btn-primary btn-full add-new" onClick={() => setAdding(true)}>+ Add new</button>}
           </div>
           <div className="laps-main">
           <div className="lap-list">
@@ -176,8 +176,6 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
 
       {view === 'big' && laps.length > 0 && <BiggerPicture laps={laps} onCell={(l, d) => tap(l, d)} />}
 
-      {/* Adding: next to the bottom bar on phones, under the progress card on wide screens.
-          With no laps yet there's no progress card, so the round button shows everywhere. */}
       {selecting && (
         <SelectBar count={picked.length} onCancel={() => setSelected(null)} actions={[
           { label: 'End today', icon: <IconStop />, onClick: endToday },
@@ -197,7 +195,7 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
       )}
 
       {!selecting && (view === 'today' || laps.length === 0) && (
-        <button className={`fab-round ${laps.length === 0 ? 'fab-round-always' : ''}`} type="button" aria-label="Add a lap" onClick={() => setAdding(true)}>+</button>
+        <button className="fab-dock" type="button" aria-label="Add a lap" onClick={() => setAdding(true)}>+</button>
       )}
 
       {adding && <LapSheet onClose={() => setAdding(false)} onSave={(d) => { addLap(d); setAdding(false) }} />}

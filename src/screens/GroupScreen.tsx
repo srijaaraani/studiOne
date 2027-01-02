@@ -1,6 +1,7 @@
 // One group: its saved links as cards. Tap a card to open the link.
 // Press and hold a card (or tap ⋯) to open, copy, move or delete it,
 // or to start selecting several links at once.
+import TopBar from '../components/TopBar'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStash, type LinkItem } from '../lib/store'
@@ -12,7 +13,7 @@ import GroupActions from '../components/GroupActions'
 import LinkActions from '../components/LinkActions'
 import MovePicker from '../components/MovePicker'
 import SelectBar from '../components/SelectBar'
-import { IconBack, IconCheck, IconCopy, IconMore, IconMove, IconTrash } from '../components/icons'
+import { IconCheck, IconCopy, IconMore, IconMove, IconTrash } from '../components/icons'
 
 function LinkCard({ link, selecting, selected, onOptions, onToggle }: {
   link: LinkItem; selecting: boolean; selected: boolean; onOptions: () => void; onToggle: () => void
@@ -47,7 +48,7 @@ export default function GroupScreen({ onAdd, toast }: { onAdd: () => void; toast
   if (!group) {
     return (
       <div className="screen">
-        <header className="topbar"><button className="icon-btn back-btn" onClick={() => nav('/stash')} aria-label="Back"><IconBack /></button></header>
+        <TopBar back={() => nav('/stash')} />
         <p className="muted">This group doesn't exist anymore.</p>
       </div>
     )
@@ -66,16 +67,13 @@ export default function GroupScreen({ onAdd, toast }: { onAdd: () => void; toast
 
   return (
     <div className="screen">
-      <header className="topbar">
-        <button className="icon-btn back-btn" onClick={() => (selecting ? setSelected(null) : nav(-1))} aria-label="Back"><IconBack /></button>
-        {selecting ? (
+      <TopBar back={() => (selecting ? setSelected(null) : nav(-1))} extra={selecting ? (
           <button className="text-btn" onClick={() => setSelected(new Set(picked.length === items.length ? [] : items.map((l) => l.id)))}>
             {picked.length === items.length ? 'Select none' : 'Select all'}
           </button>
         ) : (
           <button className="icon-btn" onClick={() => setMenu(true)} aria-label="Group options"><IconMore /></button>
-        )}
-      </header>
+        )} />
 
       <div className="screen-head">
         <h1>{group.name}</h1>
@@ -103,7 +101,7 @@ export default function GroupScreen({ onAdd, toast }: { onAdd: () => void; toast
           { label: 'Delete links', icon: <IconTrash />, onClick: () => setBulk('delete'), danger: true },
         ]} />
       ) : (
-        <button className="fab" type="button" aria-label="Add a link" onClick={onAdd}>+</button>
+        <button className="fab-dock fab-dock-center" type="button" aria-label="Add a link" onClick={onAdd}>+</button>
       )}
 
       {menu && <GroupActions group={group} toast={toast} onClose={() => setMenu(false)} onDeleted={() => nav('/stash', { replace: true })} />}
