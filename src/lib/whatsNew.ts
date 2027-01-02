@@ -6,4 +6,5 @@ export const whatsNew: string[] = [
   'In Laps: live progress, streaks, The bigger picture, and a gentle nudge the day after a miss',
   'Bigger screens now use the space, instead of a phone-size column',
   'New: Mandala, your main goal with 8 sub-grids around it',
+  'Lap-wise: find a lap and see how it has gone so far',
 ]

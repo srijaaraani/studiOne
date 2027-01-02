@@ -1,14 +1,16 @@
-// Laps: today's laps to tick off, and a timeline of all of them.
+// Laps: today's laps to tick off, Lap-wise to see how each one is going,
+// and The bigger picture.
 import { useState } from 'react'
-import { useLaps, isOn, isDone, endOf, type Lap } from '../lib/laps'
+import { useNavigate } from 'react-router-dom'
+import { useLaps, isOn, isDone, lapStats, everMarked, type Lap } from '../lib/laps'
 import { useStash } from '../lib/store'
-import { today, short, long, parse, ymd, daysBetween, YEAR_END } from '../lib/days'
+import { today, short, long } from '../lib/days'
 import LapRow from '../components/LapRow'
 import LapSheet from '../components/LapSheet'
 import LapLogSheet from '../components/LapLogSheet'
 import LapProgress from '../components/LapProgress'
 import BiggerPicture from '../components/BiggerPicture'
-import { IconBinoculars, IconDown, IconUp, IconTrash, IconStop, IconDownload } from '../components/icons'
+import { IconBinoculars, IconTrash, IconStop, IconDownload } from '../components/icons'
 import { exportLaps } from '../lib/exportLaps'
 import { useSwipeTabs } from '../hooks/useSwipeTabs'
 import SelectBar from '../components/SelectBar'
@@ -31,58 +33,50 @@ export function useLapTap() {
   return { tap, sheet, day }
 }
 
-function Timeline({ laps, onEdit }: { laps: Lap[]; onEdit: (l: Lap) => void }) {
-  const { moveLap } = useLaps()
+// Lap-wise tab: find a lap by any part of its name and open its page.
+// Only laps marked at least once show here.
+function LapSearch({ laps }: { laps: Lap[] }) {
+  const nav = useNavigate()
+  const [q, setQ] = useState('')
   const day = today()
-  const from = laps.reduce((m, l) => (l.start < m ? l.start : m), day).slice(0, 8) + '01'
-  const to = laps.reduce((m, l) => (endOf(l) > m ? endOf(l) : m), YEAR_END)
-  const span = Math.max(1, daysBetween(from, to) + 1)
-  const pos = (s: string) => (daysBetween(from, s) / span) * 100
-  // Month marks along the top
-  const months: { at: number; label: string }[] = []
-  for (let d = parse(from); ymd(d) <= to; d.setMonth(d.getMonth() + 1)) {
-    months.push({ at: pos(ymd(d)), label: d.toLocaleDateString('en-US', { month: 'short' })[0] })
-  }
+  const marked = laps.filter(everMarked)
+  const hits = marked.filter((l) => l.title.toLowerCase().includes(q.trim().toLowerCase()))
+  if (!marked.length) return <p className="muted">Laps show here once you've marked them at least once.</p>
   return (
-    <div className="timeline">
-      <div className="tl-months">
-        {months.map((m, i) => <span key={i} style={{ left: `${m.at}%` }}>{m.label}</span>)}
-      </div>
-      {laps.map((l, i) => {
-        const a = pos(l.start), b = pos(endOf(l)) + 100 / span
-        return (
-          <div className="tl-row" key={l.id}>
-            <button type="button" className="tl-main" onClick={() => onEdit(l)}>
-              <span className="tl-title">{l.title}</span>
-              <span className="tl-track">
-                <span className="tl-today" style={{ left: `${pos(day)}%` }} />
-                <span className={`tl-bar ${endOf(l) < day ? 'tl-past' : ''}`} style={{ left: `${a}%`, width: `${Math.max(1.5, b - a)}%` }} />
+    <div className="lw-search">
+      <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)}
+        placeholder="Search your laps" aria-label="Search your laps" />
+      <div className="lap-list lw-results">
+        {hits.map((l) => {
+          const s = lapStats(l, day)
+          return (
+            <button key={l.id} type="button" className="lap-row" onClick={() => nav(`/laps/${l.id}`)}>
+              <span className="lap-text">
+                <span className="lap-title">{l.title}</span>
+                <span className="lap-sub">{s.marked}/{s.days} {l.kind === 'check' ? 'days done' : 'days showed up'}</span>
               </span>
-              <span className="tl-dates">{short(l.start)} to {l.end ? short(l.end) : 'keeps running'}</span>
             </button>
-            <span className="tl-move">
-              <button type="button" className="icon-btn icon-sm" disabled={i === 0} onClick={() => moveLap(l.id, -1)} aria-label="Move up"><IconUp width={18} height={18} /></button>
-              <button type="button" className="icon-btn icon-sm" disabled={i === laps.length - 1} onClick={() => moveLap(l.id, 1)} aria-label="Move down"><IconDown width={18} height={18} /></button>
-            </span>
-          </div>
-        )
-      })}
+          )
+        })}
+      </div>
+      {hits.length === 0 && <p className="muted">No lap has "{q.trim()}" in its name.</p>}
     </div>
   )
 }
 
 export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
-  const { laps, addLap, editLap, deleteLap, lapsSynced } = useLaps()
+  const { laps, addLap, editLap, deleteLap, moveLap, lapsSynced } = useLaps()
+  const nav = useNavigate()
   const { session } = useStash()
   const { tap, sheet, day } = useLapTap()
-  const [view, setView] = useState<'today' | 'timeline' | 'big'>('today')
+  const [view, setView] = useState<'today' | 'lapwise' | 'big'>('today')
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Lap | null>(null)
   const [selected, setSelected] = useState<Set<string> | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [exporting, setExporting] = useState(false)
-  // Swipe between Today, Timeline and The bigger picture (not while selecting)
-  const swipe = useSwipeTabs(['today', 'timeline', 'big'], view, setView, laps.length > 0 && selected === null && !adding && !editing)
+  // Swipe between Today, Lap-wise and The bigger picture (not while selecting)
+  const swipe = useSwipeTabs(['today', 'lapwise', 'big'], view, setView, laps.length > 0 && selected === null && !adding && !editing)
   const selecting = selected !== null
   const toggle = (id: string) => setSelected((x) => {
     const n = new Set(x ?? [])
@@ -115,7 +109,7 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
         <div className="seg">
           <div className="chips">
             <button type="button" className={`chip ${view === 'today' ? 'chip-on' : ''}`} onClick={() => setView('today')}>Today</button>
-            <button type="button" className={`chip ${view === 'timeline' ? 'chip-on' : ''}`} onClick={() => setView('timeline')}>Timeline</button>
+            <button type="button" className={`chip ${view === 'lapwise' ? 'chip-on' : ''}`} onClick={() => setView('lapwise')}>Lap-wise</button>
           </div>
           <span className="seg-right">
           {view === 'big' && (
@@ -178,7 +172,7 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
         </div>
       )}
 
-      {view === 'timeline' && laps.length > 0 && <Timeline laps={laps} onEdit={setEditing} />}
+      {view === 'lapwise' && laps.length > 0 && <LapSearch laps={laps} />}
 
       {view === 'big' && laps.length > 0 && <BiggerPicture laps={laps} onCell={(l, d) => tap(l, d)} />}
 
@@ -209,6 +203,9 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
       {adding && <LapSheet onClose={() => setAdding(false)} onSave={(d) => { addLap(d); setAdding(false) }} />}
       {editing && (
         <LapSheet lap={editing} onClose={() => setEditing(null)}
+          onViewProgress={() => { const id = editing.id; setEditing(null); nav(`/laps/${id}`) }}
+          onMove={(dir) => moveLap(editing.id, dir)}
+          canMove={[laps.findIndex((l) => l.id === editing.id) > 0, laps.findIndex((l) => l.id === editing.id) < laps.length - 1]}
           onSelectMany={() => { setSelected(new Set([editing.id])); setView('today'); setEditing(null) }}
           onSave={(d) => { editLap(editing.id, d); setEditing(null) }}
           onDelete={() => { deleteLap(editing.id); setEditing(null) }} />

@@ -283,3 +283,37 @@ export function useLaps() {
   if (!l) throw new Error('useLaps must be used inside LapsProvider')
   return l
 }
+
+// How a lap has gone so far, for its Lap-wise page. Counted from the day it
+// started up to today (or the day it ended). Showing up counts: a target lap
+// counts every day something was marked, whether or not the target was hit.
+export type TargetSpan = { target: number; from: string; to?: string; marked: number; days: number }
+export function lapStats(l: Lap, day: string) {
+  const until = endOf(l) < day ? endOf(l) : day
+  const started = l.start <= day
+  let days = 0, marked = 0, best = 0, run = 0
+  if (started) {
+    for (let d = l.start; d <= until; d = addDays(d, 1)) {
+      days++
+      if ((l.log[d] ?? 0) > 0) { marked++; run++; best = Math.max(best, run) } else run = 0
+    }
+  }
+  // One line per target the lap has had, oldest first
+  const spans: TargetSpan[] = []
+  if (l.kind === 'target' && started) {
+    const h = l.targets && Object.keys(l.targets).length ? l.targets : { [l.start]: l.target ?? 0 }
+    const keys = Object.keys(h).sort().filter((k) => k <= until)
+    keys.forEach((k, i) => {
+      const from = k < l.start ? l.start : k
+      const next = keys[i + 1]
+      const to = next ? addDays(next, -1) : until
+      let n = 0, m = 0
+      for (let d = from; d <= to; d = addDays(d, 1)) { n++; if ((l.log[d] ?? 0) > 0) m++ }
+      spans.push({ target: h[k], from, to: next ? to : undefined, marked: m, days: n })
+    })
+  }
+  return { started, days, marked, best, current: lapStreak(l, day), spans }
+}
+
+// A lap shows in Lap-wise once it has been marked at least once
+export const everMarked = (l: Lap) => Object.values(l.log).some((v) => v > 0)
