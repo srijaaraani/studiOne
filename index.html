@@ -4,7 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#101820" />
+    <meta name="theme-color" content="#212B37" />
+    <!-- Picks light or dark before the page draws, so it never flashes -->
+    <script>
+      try {
+        var t = localStorage.getItem('studione-theme')
+        if (t === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name=theme-color]').setAttribute('content', '#FFFEF1')
+        }
+      } catch (e) {}
+    </script>
     <!-- Lets Chrome and Edge install studiOne as an app on a computer -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />

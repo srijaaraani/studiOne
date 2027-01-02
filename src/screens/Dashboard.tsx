@@ -5,7 +5,8 @@ import { useStash } from '../lib/store'
 import { long } from '../lib/days'
 import { syncEnabled } from '../lib/config'
 import LapRow from '../components/LapRow'
-import { IconBack } from '../components/icons'
+import { IconBack, IconMoon, IconSun } from '../components/icons'
+import { useTheme } from '../lib/theme'
 import { useWide } from '../hooks/useWide'
 import { useLapTap } from './Laps'
 
@@ -13,6 +14,7 @@ export default function Dashboard({ onAccount }: { onAccount: () => void }) {
   const { laps } = useLaps()
   const { groups, links, session, syncState } = useStash()
   const { tap, sheet, day } = useLapTap()
+  const { theme, toggle } = useTheme()
   const on = laps.filter((l) => isOn(l, day))
   const done = on.filter((l) => isDone(l, day)).length
   // Home shows only what's left to do today: 6 on a laptop (a neat 2 by 3
@@ -25,11 +27,16 @@ export default function Dashboard({ onAccount }: { onAccount: () => void }) {
     <div className="screen">
       <header className="topbar">
         <span className="brand">studiOne</span>
-        {syncEnabled && (
-          <button className={`account-btn ${session ? '' : 'account-btn-out'}`} onClick={onAccount} aria-label={session ? 'Your account' : 'Sign in'}>
-            {session ? <><span className={`sync-dot sync-${syncState}`} />{(session.user.email ?? '?')[0].toUpperCase()}</> : 'Sign in'}
+        <div className="top-right">
+          <button className="theme-btn" onClick={toggle} aria-label={theme === 'light' ? 'Switch to dark' : 'Switch to light'}>
+            {theme === 'light' ? <IconMoon width={19} height={19} /> : <IconSun width={19} height={19} />}
           </button>
-        )}
+          {syncEnabled && (
+            <button className={`account-btn ${session ? '' : 'account-btn-out'}`} onClick={onAccount} aria-label={session ? 'Your account' : 'Sign in'}>
+              {session ? <><span className={`sync-dot sync-${syncState}`} />{(session.user.email ?? '?')[0].toUpperCase()}</> : 'Sign in'}
+            </button>
+          )}
+        </div>
       </header>
       <div className="screen-head">
         <h1>Today</h1>
