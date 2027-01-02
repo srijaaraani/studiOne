@@ -1,0 +1,33 @@
+# studiOne changelog
+
+## v0.2, January 1, 2027
+
+### New
+
+- Home page with today's laps and your Stash at a glance
+- Floating navbar to move between Home, Stash and Laps
+- Laps: build habits one at a time, each starting on its own date
+- Mark a lap done in a tap, or log an amount against a target
+- Progress ring and chart, streak flames and a gentle nudge after a missed day
+- The bigger picture: a full sheet of every lap by date, rolling 3 months ahead
+- Download The bigger picture as an Excel file, now working on your phone
+- Target changes keep their history, so old days keep the old target
+- Soft green dot when a target lap is met for the day
+
+### Changed
+
+- Dark launch screen with the new logo
+- Swipe between Laps tabs on your phone
+
+## v0.1, December 28, 2026
+
+### New
+
+- Stash: save links into groups, with a picture for each link
+- Share a link to studiOne from any app and it goes straight into a group
+- Custom pictures for groups and links
+- Tap a title to rename it
+- Press and hold a group or link for more options
+- Sign in to back up your Stash and sync it between phone and laptop
+- Dark look with frosted glass cards
+- New app icon
