@@ -666,3 +666,11 @@ thead .bp-date { z-index: 3; }
 @media (min-width: 900px) {
   .lw-search, .lw-card, .lw-list { max-width: 640px; }
 }
+/* Tap a target: hit and not-hit, out of the days you showed up */
+.lw-row { width: 100%; text-align: left; }
+.lw-span { display: flex; flex-direction: column; gap: 8px; }
+.lw-tags { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; animation: lwtags 0.25s var(--ease) both; }
+.lw-tag { display: grid; place-items: center; height: 30px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; }
+.lw-tag-hit { background: #4E8F6A; color: #F2FAF5; }
+.lw-tag-miss { border: 1.5px solid #C2605A; color: #E59A94; }
+@keyframes lwtags { from { opacity: 0; transform: translateY(-4px); } }

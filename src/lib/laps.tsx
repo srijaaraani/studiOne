@@ -287,7 +287,7 @@ export function useLaps() {
 // How a lap has gone so far, for its Lap-wise page. Counted from the day it
 // started up to today (or the day it ended). Showing up counts: a target lap
 // counts every day something was marked, whether or not the target was hit.
-export type TargetSpan = { target: number; from: string; to?: string; marked: number; days: number }
+export type TargetSpan = { target: number; from: string; to?: string; marked: number; hit: number; days: number }
 export function lapStats(l: Lap, day: string) {
   const until = endOf(l) < day ? endOf(l) : day
   const started = l.start <= day
@@ -307,9 +307,13 @@ export function lapStats(l: Lap, day: string) {
       const from = k < l.start ? l.start : k
       const next = keys[i + 1]
       const to = next ? addDays(next, -1) : until
-      let n = 0, m = 0
-      for (let d = from; d <= to; d = addDays(d, 1)) { n++; if ((l.log[d] ?? 0) > 0) m++ }
-      spans.push({ target: h[k], from, to: next ? to : undefined, marked: m, days: n })
+      let n = 0, m = 0, hit = 0
+      for (let d = from; d <= to; d = addDays(d, 1)) {
+        n++
+        const v = l.log[d] ?? 0
+        if (v > 0) { m++; if (v >= h[k]) hit++ }
+      }
+      spans.push({ target: h[k], from, to: next ? to : undefined, marked: m, hit, days: n })
     })
   }
   return { started, days, marked, best, current: lapStreak(l, day), spans }
