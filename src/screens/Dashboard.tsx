@@ -9,6 +9,7 @@ import { long } from '../lib/days'
 import LapRow from '../components/LapRow'
 import LapProgress from '../components/LapProgress'
 import TopBar from '../components/TopBar'
+import { useWide } from '../hooks/useWide'
 import { useLapTap } from './Laps'
 
 export default function Dashboard() {
@@ -18,10 +19,11 @@ export default function Dashboard() {
   const { tap, sheet, day } = useLapTap()
   const on = laps.filter((l) => isOn(l, day))
   const done = on.filter((l) => isDone(l, day)).length
-  // Only what's left to do today, up to 6. The Laps tile grows to fit them,
-  // so it never scrolls inside.
+  // Only what's left to do today: up to 8 on a laptop (2 per row), 6 on a
+  // phone. The Laps tile grows to fit them, so it never scrolls inside.
+  const wide = useWide()
   const left = on.filter((l) => !isDone(l, day))
-  const shown = left.slice(0, 6)
+  const shown = left.slice(0, wide ? 8 : 6)
   const count = (l: number) => `${l} ${l === 1 ? 'link' : 'links'}`
 
   return (

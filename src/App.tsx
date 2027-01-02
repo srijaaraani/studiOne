@@ -84,6 +84,24 @@ function Shell() {
     window.history.replaceState(null, '', window.location.pathname + window.location.hash)
   }, [ready])
 
+  // Keyboard: Shift+S Stash, Shift+L Laps, Shift+M Mandala (not while typing
+  // or while a sheet is open)
+  useEffect(() => {
+    const keys: Record<string, string> = { KeyS: '/stash', KeyL: '/laps', KeyM: '/mandala' }
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+      const to = keys[e.code]
+      if (!to) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.closest('input, textarea, select, [contenteditable="true"]'))) return
+      if (document.querySelector('.sheet')) return
+      e.preventDefault()
+      nav(to)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [nav])
+
   // Status bar icons to match light or dark
   useEffect(() => { setBarIcons(currentTheme()) }, [])
 

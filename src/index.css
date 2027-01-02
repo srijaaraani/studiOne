@@ -942,3 +942,8 @@ thead .bp-date { z-index: 3; }
     grid-template-rows: minmax(min-content, 1fr) var(--sq);
   }
 }
+
+/* ---- UI round 3 ---- */
+/* The round + in Lamar, the lighter blue, in both themes */
+.fab-dock { background: var(--lamar); color: var(--snow); }
+/* Laptops: up to 8 laps in the Laps tile, 2 per row */

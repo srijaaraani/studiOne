@@ -50,10 +50,17 @@ async function decodeHeic(file: File): Promise<Decoded> {
 async function decode(file: File): Promise<Decoded> {
   if (await isHeicFile(file)) return decodeHeic(file)
   if ('createImageBitmap' in window) {
-    try {
-      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
-      return { source: bmp, w: bmp.width, h: bmp.height, done: () => bmp.close() }
-    } catch { /* try the next way */ }
+    // Some browsers don't take the rotation option, and very large pictures can
+    // be too big to open whole, so also try plain, then shrunk while opening
+    const tries: (ImageBitmapOptions | undefined)[] = [
+      { imageOrientation: 'from-image' }, undefined, { resizeWidth: 2400, resizeQuality: 'high', imageOrientation: 'from-image' },
+    ]
+    for (const opts of tries) {
+      try {
+        const bmp = opts ? await createImageBitmap(file, opts) : await createImageBitmap(file)
+        return { source: bmp, w: bmp.width, h: bmp.height, done: () => bmp.close() }
+      } catch { /* try the next way */ }
+    }
   }
   try {
     const url = URL.createObjectURL(file)
@@ -70,12 +77,33 @@ async function decode(file: File): Promise<Decoded> {
   return { source: img, w: img.naturalWidth, h: img.naturalHeight, done: () => {} }
 }
 
+// What the file really is, from its first bytes (a name can say .png when it
+// isn't one, as with some downloads)
+function realKind(head: Uint8Array): string | null {
+  const txt = (a: number, b: number) => String.fromCharCode(...head.slice(a, b))
+  if (head[0] === 0x89 && txt(1, 4) === 'PNG') return 'PNG'
+  if (head[0] === 0xff && head[1] === 0xd8) return 'JPEG'
+  if (txt(0, 4) === 'RIFF' && txt(8, 12) === 'WEBP') return 'WebP'
+  if (txt(0, 3) === 'GIF') return 'GIF'
+  if (txt(4, 8) === 'ftyp') return /avi[fs]/.test(txt(8, 12)) ? 'AVIF' : /hei|hev|mif1|msf1/.test(txt(8, 12)) ? 'HEIC' : 'a video or photo container'
+  const start = txt(0, 64).trimStart().toLowerCase()
+  if (start.startsWith('<svg') || start.startsWith('<?xml')) return 'SVG'
+  if (start.startsWith('<!doctype html') || start.startsWith('<html')) return 'a web page, not a picture'
+  return null
+}
+
 // Says plainly why a picture couldn't be used
-function explain(file: File) {
+async function explain(file: File) {
   const type = file.type || file.name.split('.').pop() || 'unknown type'
   if (file.size === 0) return "That picture didn't come through from the gallery. If it's only in the cloud, download it to your phone first and try again."
   if (/heic|heif/i.test(type) || /\.(heic|heif)$/i.test(file.name)) return "That HEIC photo couldn't be converted. Check you're online and try again, or use a screenshot of it."
-  return `That picture couldn't be opened (${type}, ${(file.size / 1048576).toFixed(1)} MB).`
+  const mb = (file.size / 1048576).toFixed(1)
+  let kind: string | null = null
+  try { kind = realKind(new Uint8Array(await file.slice(0, 64).arrayBuffer())) } catch { /* keep the plain message */ }
+  const named = /png/i.test(type) ? 'PNG' : /jpe?g/i.test(type) ? 'JPEG' : /webp/i.test(type) ? 'WebP' : null
+  if (kind === 'a web page, not a picture') return "That file is a web page saved with a picture's name, not a picture. Save the picture itself, or use a screenshot of it."
+  if (kind && named && kind !== named) return `That file is named as a ${named} but is really ${/^[A-Z]/.test(kind) ? `a ${kind} file` : kind}, and this browser can't open it (${mb} MB). A screenshot of it will work.`
+  return `That picture couldn't be opened (${kind ?? type}, ${mb} MB). A screenshot of it will work.`
 }
 
 // Crops the middle of the image to the given shape and returns a JPEG data URL.
@@ -84,11 +112,11 @@ export async function cropToCover(file: File, ratio: number, width = 720): Promi
   try {
     pic = await decode(file)
   } catch {
-    throw new Error(explain(file))
+    throw new Error(await explain(file))
   }
   try {
     const { w, h } = pic
-    if (!w || !h) throw new Error(explain(file))
+    if (!w || !h) throw new Error(await explain(file))
     // The largest box of the right shape that fits, centered
     let cw = w, ch = w / ratio
     if (ch > h) { ch = h; cw = h * ratio }
@@ -99,7 +127,7 @@ export async function cropToCover(file: File, ratio: number, width = 720): Promi
     canvas.width = outW
     canvas.height = outH
     const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error(explain(file))
+    if (!ctx) throw new Error(await explain(file))
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(pic.source, sx, sy, cw, ch, 0, 0, outW, outH)
     return canvas.toDataURL('image/jpeg', 0.82)
