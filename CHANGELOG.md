@@ -1,5 +1,33 @@
 # studiOne changelog
 
+## v0.4, January 2, 2027
+
+### New
+
+- A new look in light and dark, with a switch at the top of every page
+- New colours: Black Blue, Snow White, Lamar, Natural Aluminum and Cool Grey Medium
+- Home is now a bento board: today's laps, your progress, your Mandala and your Stash at a glance
+- Drag a lap onto another to change the order of your list
+- Keyboard shortcuts: Shift+S for Stash, Shift+L for Laps, Shift+M for Mandala
+- Swipe between Laps tabs on a laptop too, with the trackpad or the mouse
+- Mark a box inside a micro grid as achieved
+
+### Changed
+
+- No gradients or grain; plain, easy-to-read cards
+- The round + sits right beside the navbar, or in the middle where there's no navbar
+- Laps: the round + replaces "+ Add new"
+- Sign in and the light/dark switch are on every page
+- Mandala keeps studiOne at the top and shows where you are, like Mandala > Career > PD
+- Mandala grids are centred and stay in the same place on every level
+- Lap-wise shows laps two in a row
+- The phone's clock and battery icons follow light or dark
+
+### Fixed
+
+- A sub-grid now fills by how many of its 8 boxes are achieved, not just the ones written in
+- Pictures that wouldn't open get more tries, and a clearer message when they still can't
+
 ## v0.3, January 2, 2027
 
 ### New
