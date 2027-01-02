@@ -635,3 +635,34 @@ thead .bp-date { z-index: 3; }
 .bp-rows .bp-ahead button { cursor: default; }
 /* More room before the lap names, away from the sheet's edge */
 .bp-rows .bp-name { padding-left: 16px; }
+
+/* Lap-wise: search, and one lap's page */
+.lw-search .input { margin-bottom: 14px; }
+.lw-results { margin-top: 0; }
+.lw-kicker { margin: 0 0 2px; }
+.lw-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 20px; border-radius: var(--radius);
+  background: var(--glass); border: 1px solid var(--glass-line);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+.lw-big { display: flex; flex-direction: column; gap: 2px; }
+.lw-count { font-size: 2.6rem; font-weight: 600; color: var(--text); letter-spacing: -0.03em; line-height: 1.05; }
+.lw-count span { font-size: 1.4rem; color: var(--muted); font-weight: 500; }
+.lw-streaks { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; color: var(--text); font-weight: 500; }
+.lw-streaks > span { display: inline-flex; align-items: center; gap: 6px; }
+.lw-streaks svg { color: var(--ice); }
+.lw-list { display: flex; flex-direction: column; gap: 8px; }
+.lw-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-radius: 18px; background: var(--glass); border: 1px solid var(--glass-line);
+}
+.lw-row-main { display: flex; flex-direction: column; gap: 2px; }
+.lw-row-title { color: var(--text); font-weight: 500; }
+.lw-row-count { color: var(--text); font-weight: 600; white-space: nowrap; }
+.lap-progress-btn { margin-top: 10px; }
+.lap-order { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.lap-order .muted { flex: 1; }
+@media (min-width: 900px) {
+  .lw-search, .lw-card, .lw-list { max-width: 640px; }
+}

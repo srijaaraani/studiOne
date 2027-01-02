@@ -10,6 +10,7 @@ import { fetchPreview } from './lib/links'
 import Home from './screens/Home'
 import Dashboard from './screens/Dashboard'
 import LapsScreen from './screens/Laps'
+import LapWise from './screens/LapWise'
 import NavBar from './components/NavBar'
 import { LapsProvider } from './lib/laps'
 import GroupScreen from './screens/GroupScreen'
@@ -122,10 +123,11 @@ function Shell() {
         <Route path="/" element={<Dashboard onAccount={() => setAccount('signin')} />} />
         <Route path="/stash" element={<Home onAdd={add} onAccount={() => setAccount('signin')} toast={toast} />} />
         <Route path="/laps" element={<LapsScreen toast={toast} />} />
+        <Route path="/laps/:id" element={<LapWise />} />
         <Route path="/g/:id" element={<GroupScreen onAdd={add} toast={toast} />} />
         <Route path="*" element={<Dashboard onAccount={() => setAccount('signin')} />} />
       </Routes>
-      {!pathname.startsWith('/g/') && <NavBar />}
+      {!pathname.startsWith('/g/') && !pathname.startsWith('/laps/') && <NavBar />}
       {save && (
         <SaveSheet
           sharedText={save.shared?.text}

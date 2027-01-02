@@ -1,5 +1,5 @@
 // Swipe left or right to move between a page's own tabs (like Today,
-// Timeline and The bigger picture in Laps). It never moves between
+// Lap-wise and The bigger picture in Laps). It never moves between
 // Home, Stash and Laps.
 // A swipe is ignored when it starts:
 // - near the screen's left or right edge, where Android's back gesture lives
