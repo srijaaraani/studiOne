@@ -947,3 +947,21 @@ thead .bp-date { z-index: 3; }
 /* The round + in Lamar, the lighter blue, in both themes */
 .fab-dock { background: var(--lamar); color: var(--snow); }
 /* Laptops: up to 8 laps in the Laps tile, 2 per row */
+/* Home Laps tile: slightly shorter lap cards, so the whole board sits above
+   the bottom bar on phones */
+.bento-laps .lap-list { gap: 8px; }
+.bento-laps .lap-row { padding: 8px 12px; gap: 12px; border-radius: 16px; }
+.bento-laps .lap-tick { width: 26px; height: 26px; }
+.bento-laps .lap-title { font-size: 0.92rem; line-height: 1.25; }
+.bento-laps .lap-sub { font-size: 0.76rem; }
+.bento-laps .lap-bar { margin-top: 4px; }
+.bento-laps .bento-laps-foot { margin-top: 8px; }
+.bento-laps .bento-cta { height: 38px; }
+.screen-bento .bento-laps { padding-top: 14px; padding-bottom: 14px; }
+.bento-laps .lap-list { gap: 6px; }
+.bento-laps .lap-row { padding: 6px 12px; min-height: 0; }
+.bento-laps .lap-tick { width: 24px; height: 24px; }
+.bento-laps .lap-title { font-size: 0.88rem; line-height: 1.2; }
+.bento-laps .lap-sub { font-size: 0.72rem; line-height: 1.3; }
+.bento-laps .dash-head { margin-bottom: 8px; }
+@media (max-width: 599px) { .bento { gap: 10px; } .screen-bento .screen-head { margin-bottom: 12px; } }
