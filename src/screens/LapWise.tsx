@@ -2,6 +2,7 @@
 // search or from "View lap progress" on a lap's edit sheet; both open this
 // same page. High level only: days you showed up, streaks, and for a target
 // lap one line per target it has had.
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useLaps, lapStats, endOf } from '../lib/laps'
 import { today, short, daysBetween, YEAR_END } from '../lib/days'
@@ -15,6 +16,14 @@ export default function LapWise() {
   const { laps } = useLaps()
   const day = today()
   const lap = laps.find((l) => l.id === id)
+  // Tap a target to see, of the days you showed up, how many hit it.
+  // It closes by itself after 3 seconds, so it's a glance, not a dwell.
+  const [open, setOpen] = useState<string | null>(null)
+  useEffect(() => {
+    if (!open) return
+    const t = window.setTimeout(() => setOpen(null), 3000)
+    return () => window.clearTimeout(t)
+  }, [open])
   const back = () => (window.history.length > 1 ? nav(-1) : nav('/laps'))
   if (!lap) return (
     <div className="screen">
@@ -54,12 +63,21 @@ export default function LapWise() {
           <p className="label">{s.spans.length > 1 ? 'Targets so far' : 'Target'}</p>
           <div className="lw-list">
             {s.spans.map((t) => (
-              <div key={t.from} className="lw-row">
-                <span className="lw-row-main">
-                  <span className="lw-row-title">{num(t.target)}{unit}</span>
-                  <span className="muted small">{t.to ? `${short(t.from)} to ${short(t.to)}` : `From ${short(t.from)}`}</span>
-                </span>
-                <span className="lw-row-count">{t.marked}/{t.days} <span className="muted small">days</span></span>
+              <div key={t.from} className="lw-span">
+                <button type="button" className="lw-row" onClick={() => setOpen(open === t.from ? null : t.from)}
+                  aria-expanded={open === t.from}>
+                  <span className="lw-row-main">
+                    <span className="lw-row-title">{num(t.target)}{unit}</span>
+                    <span className="muted small">{t.to ? `${short(t.from)} to ${short(t.to)}` : `From ${short(t.from)}`}</span>
+                  </span>
+                  <span className="lw-row-count">{t.marked}/{t.days} <span className="muted small">days</span></span>
+                </button>
+                {open === t.from && (
+                  <div className="lw-tags" role="status">
+                    <span className="lw-tag lw-tag-hit">Hit {t.hit}/{t.marked}</span>
+                    <span className="lw-tag lw-tag-miss">Not hit {t.marked - t.hit}/{t.marked}</span>
+                  </div>
+                )}
               </div>
             ))}
           </div>
