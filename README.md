@@ -1,30 +1,31 @@
 # studiOne
-A personal creative space for collecting things worth revisiting, organizing projects and tracking goals. It's an Android app, built with web code.
 
-## What works so far
-**Stash:** share a link from any app (browser, Instagram, YouTube…) and pick **studiOne** in the share menu. Choose a group, tap Save, and you're sent back to where you were. Links show a thumbnail when the site gives one. You can also tap **+** to paste a link.
+studiOne is a self-growth app for people who want to get better at things slowly and steadily, without turning their life into a spreadsheet.
 
-Groups can be created, renamed and deleted. Links can be opened, moved, copied or deleted. Everything is stored on the phone; there are no accounts yet.
+Most of us save things we mean to come back to, set goals we forget by February and track habits until one missed day makes us quit. studiOne is one calm place for all of that: the ideas you collect, the habits you're building and the goals they lead to.
 
-## Getting the app
-Every push to `main` or a `feature/` branch builds the app on GitHub (see the Actions tab). The install file is attached to each run as **studione-apk**.
+It's built on one belief: *"One percent and one thing each day makes all the difference."* That's why studio one.
 
-## Working on it
-```
-npm install
-npm run dev        # the app in a normal browser (sharing only works on the phone)
-npm run build      # build the web part
-npx cap sync android   # copy it into the Android project
-```
+## How it helps
 
-## What each part does
-- `src/App.tsx`: the app's frame. Switches screens, shows the save sheet, listens for shared links.
-- `src/screens/Home.tsx`: the home screen with all your Stash groups.
-- `src/screens/GroupScreen.tsx`: one group and its links.
-- `src/components/SaveSheet.tsx`: the sheet for saving a link into a group.
-- `src/lib/store.tsx`: all Stash data and how it's saved on the phone.
-- `src/lib/links.ts`: finds the link in shared text and fetches its title and thumbnail.
-- `src/lib/shareIn.ts` + `android/app/src/main/java/app/studione/ShareInPlugin.java`: the bridge that receives links from Android's share menu.
-- `src/index.css`: the look. The four colors are at the top.
-- `android/`: the Android project. `capacitor.config.ts` holds the app's name and id.
-- `.github/workflows/android.yml`: the GitHub build that makes the install file.
+- **Stash, for the links you never go back to:** reels, shopping finds and ideas stop getting lost in your saves and chats. Share a link from any app and it lands in a group you'll actually open again, moodboard style.
+- **Laps, for habits that stick:** add one habit at a time, each on its own start date, so they stack up without overwhelming you. Mark a day in a tap, and a missed day gets a gentle nudge, not guilt.
+- **The bigger picture:** every lap and every day in one sheet, so you can see how far you've come. Download it as Excel anytime.
+- **Mandala, for goals (coming next):** one main goal in the centre, eight around it, and smaller grids inside each, so a big goal turns into things you can do.
+- **Home:** what's on for today, at a glance.
+
+## Install (Android)
+
+1. Open the latest release on the Releases page on your phone
+2. Tap the studione APK file, then Install
+3. New versions install over the old one, and your data stays
+
+Signing in is optional. It backs up your data and syncs it between your phone and other devices.
+
+## Built with
+
+React, TypeScript, Vite, Capacitor, Supabase and Vercel.
+
+## What's changed
+
+See [CHANGELOG.md](CHANGELOG.md).
