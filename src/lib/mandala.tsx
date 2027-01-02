@@ -14,7 +14,7 @@ import { Capacitor } from '@capacitor/core'
 import { supabase } from './supabase'
 import { useStash } from './store'
 
-export type Item = { text: string; micro?: string[] }            // micro grid: 8 boxes, if added
+export type Item = { text: string; micro?: string[]; done?: boolean } // micro grid: 8 boxes, if added; done = achieved
 export type Sub = { title: string; items: Item[] }                 // always 8 items
 export type Mandala = { goal: string; subs: Sub[]; updatedMs: number } // always 8 subs
 
@@ -34,7 +34,8 @@ const clean = (m: Mandala): Mandala => ({
       title: s?.title ?? '',
       items: Array.from({ length: 8 }, (_, j) => {
         const it = s?.items?.[j]
-        return it?.micro ? { text: it.text ?? '', micro: Array.from({ length: 8 }, (_, k) => it.micro![k] ?? '') } : { text: it?.text ?? '' }
+        const base: Item = it?.micro ? { text: it.text ?? '', micro: Array.from({ length: 8 }, (_, k) => it.micro![k] ?? '') } : { text: it?.text ?? '' }
+        return it?.done && base.text ? { ...base, done: true } : base
       }),
     }
   }),
@@ -152,7 +153,7 @@ export function MandalaProvider({ children }: { children: ReactNode }) {
       subs: m.subs.map((s, k) => (k === i ? { ...s, items: s.items.map((it, n) => (n === j ? fn(it) : it)) } : s)),
     })), [change])
   const addMicro = useCallback((i: number, j: number) => mapItem(i, j, (it) => (it.micro ? it : { ...it, micro: blank8() })), [mapItem])
-  const removeMicro = useCallback((i: number, j: number) => mapItem(i, j, (it) => ({ text: it.text })), [mapItem])
+  const removeMicro = useCallback((i: number, j: number) => mapItem(i, j, (it) => (it.done ? { text: it.text, done: true } : { text: it.text })), [mapItem])
   const setMicro = useCallback((i: number, j: number, k: number, text: string) =>
     mapItem(i, j, (it) => ({ ...it, micro: (it.micro ?? blank8()).map((t, n) => (n === k ? text : t)) })), [mapItem])
 

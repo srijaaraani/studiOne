@@ -3,6 +3,9 @@
 // - Macro-grid: tap a sub-grid to open its own 3x3 grid
 // - Micro grid: press and hold (or right-click) a box in a macro-grid, then
 //   "Make a micro grid". After that, tapping the box opens it.
+// - Achieved: the same press-and-hold marks a box as achieved. It's a vision
+//   board, not a tracker: a box is simply got or not yet, and its sub-grid
+//   fills up as its boxes are achieved.
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useRef, useState } from 'react'
 import { useMandala, COLORS, CENTER, AROUND, type Item } from '../lib/mandala'
@@ -12,15 +15,15 @@ import CellText from '../components/CellText'
 import Sheet from '../components/Sheet'
 import ActionRow from '../components/ActionRow'
 import EditableTitle from '../components/EditableTitle'
-import { IconBack, IconTrash } from '../components/icons'
+import { IconBack, IconCheck, IconTrash } from '../components/icons'
 
 const tint = (c: string) => ({ '--tint': c } as React.CSSProperties)
 const filled = (xs: string[]) => xs.filter(Boolean).length
 
-function Dots({ of }: { of: string[] }) {
+function Dots({ of, done }: { of: string[]; done?: boolean[] }) {
   return (
-    <span className="md-dots" aria-label={`${filled(of)} of 8 filled`}>
-      {of.map((x, k) => <span key={k} className={x ? 'on' : ''} />)}
+    <span className="md-dots" aria-hidden="true">
+      {of.map((x, k) => <span key={k} className={done?.[k] ? 'got' : x ? 'on' : ''} />)}
     </span>
   )
 }
@@ -44,10 +47,15 @@ export function MandalaHome() {
             </div>
           )
           const i = AROUND.indexOf(pos), sub = mandala.subs[i]
+          // The sub-grid fills up from the bottom as its boxes get achieved
+          const have = sub.items.filter((x) => x.text).length
+          const got = sub.items.filter((x) => x.text && x.done).length
+          const fill = have ? Math.round((got / have) * 100) : 0
           return (
-            <Link key={pos} to={`/mandala/${i}`} className="md-box md-sub" style={tint(COLORS[i])}>
+            <Link key={pos} to={`/mandala/${i}`} className={`md-box md-sub ${have && got === have ? 'md-sub-full' : ''}`}
+              style={{ ...tint(COLORS[i]), '--fill': `${fill}%` } as React.CSSProperties}>
               <span className={`md-sub-title ${sub.title ? '' : 'md-empty'}`}>{sub.title || 'Sub-grid'}</span>
-              <Dots of={sub.items.map((x) => x.text)} />
+              <Dots of={sub.items.map((x) => x.text)} done={sub.items.map((x) => !!x.done)} />
             </Link>
           )
         })}
@@ -63,23 +71,33 @@ function MacroBox({ item, color, onSave, onHold, to }: {
   item: Item; color: string; onSave: (t: string) => void; onHold: () => void; to: string
 }) {
   const hold = useLongPress(() => { (document.activeElement as HTMLElement | null)?.blur(); onHold() })
+  const got = item.done && item.text
+  const mark = got ? <span className="md-got" role="img" aria-label="Achieved"><IconCheck width={12} height={12} /></span> : null
   if (item.micro) return (
-    <Link to={to} className="md-box md-sub md-has-micro" style={tint(color)} {...hold}
-      aria-label={`${item.text}, open micro grid`}>
+    <Link to={to} className={`md-box md-sub md-has-micro ${got ? 'md-done' : ''}`} style={tint(color)} {...hold}
+      aria-label={`${item.text}${got ? ', achieved' : ''}, open micro grid`}>
+      {mark}
       <span className="md-sub-title">{item.text}</span>
       <Dots of={item.micro} />
     </Link>
   )
   return (
-    <div className="md-box md-item" style={tint(color)} {...(item.text ? hold : {})}>
+    <div className={`md-box md-item ${got ? 'md-done' : ''}`} style={tint(color)} {...(item.text ? hold : {})}>
+      {mark}
       <CellText value={item.text} onSave={onSave} placeholder="Add" />
     </div>
   )
 }
 
-function MacroOptions({ item, onClose, onMake, onRename, onRemove }: {
+function MacroOptions({ item, onClose, onMake, onRename, onRemove, onAchieved }: {
   item: Item; onClose: () => void; onMake: () => void; onRename: (t: string) => void; onRemove: () => void
+  onAchieved: (done: boolean) => void
 }) {
+  const achieved = (
+    <button className={`btn btn-full md-achieve ${item.done ? 'btn-ghost' : 'btn-quiet'}`} onClick={() => onAchieved(!item.done)}>
+      {item.done ? 'Not achieved yet' : 'Mark as achieved'}
+    </button>
+  )
   const [confirming, setConfirming] = useState(false)
   if (confirming) {
     const n = filled(item.micro ?? [])
@@ -93,12 +111,14 @@ function MacroOptions({ item, onClose, onMake, onRename, onRemove }: {
   }
   if (!item.micro) return (
     <Sheet title={item.text} onClose={onClose}>
+      {achieved}
       <button className="btn btn-primary btn-full" onClick={onMake}>Make a micro grid</button>
     </Sheet>
   )
   return (
     <Sheet onClose={onClose}>
       <EditableTitle value={item.text} maxLength={80} label="Box name" onSave={(t) => t && onRename(t)} />
+      {achieved}
       <ActionRow actions={[{ label: 'Remove micro grid', icon: <IconTrash />, onClick: () => setConfirming(true), danger: true }]} />
     </Sheet>
   )
@@ -133,12 +153,13 @@ export function MandalaMacro() {
             onSave={(t) => setItem(i, j, { text: t })} onHold={() => openMenu(j)} />
         })}
       </div>
-      <p className="muted small tip">Tap a box to write in it. Press and hold a box (right-click on a computer) to make it a micro grid. After that, a tap opens it.</p>
+      <p className="muted small tip">Tap a box to write in it. Press and hold a box (right-click on a computer) to mark it achieved or make it a micro grid.</p>
       {menu !== null && (
         <MacroOptions item={sub.items[menu]} onClose={closeMenu}
           onMake={() => { addMicro(i, menu); setMenu(null) }}
           onRename={(t) => setItem(i, menu, { text: t })}
-          onRemove={() => { removeMicro(i, menu); setMenu(null) }} />
+          onRemove={() => { removeMicro(i, menu); setMenu(null) }}
+          onAchieved={(done) => { setItem(i, menu, { done: done || undefined }); setMenu(null) }} />
       )}
     </div>
   )

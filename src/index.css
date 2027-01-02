@@ -723,3 +723,21 @@ thead .bp-date { z-index: 3; }
 .lw-tag-hit { background: #4E8F6A; color: #F2FAF5; }
 .lw-tag-miss { border: 1.5px solid #C2605A; color: #E59A94; }
 @keyframes lwtags { from { opacity: 0; transform: translateY(-4px); } }
+/* Achieved: the box glows with its colour and gets a small tick */
+.md-item.md-done, .md-has-micro.md-done { background: color-mix(in srgb, var(--tint) 42%, var(--surface)); border-color: var(--tint); }
+.md-micro .md-item.md-done { background: color-mix(in srgb, var(--tint) 22%, transparent); }
+.md-got {
+  position: absolute; top: 7px; right: 7px; width: 18px; height: 18px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--tint); color: var(--bg);
+}
+.md-achieve { margin-bottom: 8px; }
+/* A sub-grid fills up from the bottom as its boxes get achieved */
+.md-overview .md-sub {
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--tint) 40%, var(--surface)) var(--fill, 0%), transparent var(--fill, 0%)),
+    color-mix(in srgb, var(--tint) 20%, var(--surface));
+  transition: background 0.5s var(--ease);
+}
+.md-overview .md-sub-full { border-color: var(--tint); }
+.md-dots span.got { background: var(--tint); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--tint) 45%, transparent); }
+.md-dots span.on { background: color-mix(in srgb, var(--tint) 55%, transparent); }
