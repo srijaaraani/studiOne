@@ -1,5 +1,21 @@
 # studiOne changelog
 
+## v0.3, January 2, 2027
+
+### New
+
+- Mandala: your main goal in the middle with 8 sub-grids around it, each opening its own grid
+- Micro grids: press and hold a box in a sub-grid's grid and make it a smaller grid of its own
+- Mark a Mandala box as achieved; each sub-grid fills up as its boxes are achieved
+- Mandala backs up and syncs between phone and laptop once you sign in
+- Lap-wise: search any lap you've marked and see how it has gone, counted by the days you showed up
+- View lap progress from a lap's options
+- Tap a target on a lap's page to see the days you hit it and the days you didn't
+
+### Changed
+
+- Lap-wise replaces the Timeline tab in Laps
+
 ## v0.2, January 1, 2027
 
 ### New
