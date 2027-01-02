@@ -1,5 +1,6 @@
 // Laps: today's laps to tick off, Lap-wise to see how each one is going,
 // and The bigger picture.
+import { useHoldDrag } from '../hooks/useHoldDrag'
 import TopBar from '../components/TopBar'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -66,13 +67,15 @@ function LapSearch({ laps }: { laps: Lap[] }) {
 }
 
 export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
-  const { laps, addLap, editLap, deleteLap, moveLap, lapsSynced } = useLaps()
+  const { laps, addLap, editLap, deleteLap, reorderLap, lapsSynced } = useLaps()
   const nav = useNavigate()
   const { session } = useStash()
   const { tap, sheet, day } = useLapTap()
   const [view, setView] = useState<'today' | 'lapwise' | 'big'>('today')
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Lap | null>(null)
+  // Press and hold a lap: let go to open its options, or drag it to a new place
+  const dnd = useHoldDrag({ onHold: (id) => { const l = laps.find((x) => x.id === id); if (l) setEditing(l) }, onDrop: reorderLap })
   const [selected, setSelected] = useState<Set<string> | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [exporting, setExporting] = useState(false)
@@ -148,7 +151,10 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
           <div className="laps-main">
           <div className="lap-list">
             {on.map((l) => <LapRow key={l.id} lap={l} day={day} selecting={selecting} selected={!!selected?.has(l.id)}
-              onTap={() => (selecting ? toggle(l.id) : tap(l))} onHold={() => (selecting ? toggle(l.id) : setEditing(l))} />)}
+              onTap={() => (selecting ? toggle(l.id) : tap(l))} onHold={() => (selecting ? toggle(l.id) : setEditing(l))}
+              handlers={selecting ? undefined : dnd.bind(l.id)}
+              className={`${dnd.picked === l.id ? 'lap-picked' : ''} ${dnd.drag?.over === l.id ? 'lap-drop' : ''}`}
+              style={dnd.drag?.id === l.id ? { transform: `translate(${dnd.drag.dx}px, ${dnd.drag.dy}px)`, zIndex: 3 } : undefined} />)}
             {on.length === 0 && <p className="muted">Nothing running today.</p>}
           </div>
           {soon.length > 0 && (
@@ -202,8 +208,6 @@ export default function LapsScreen({ toast }: { toast: (m: string) => void }) {
       {editing && (
         <LapSheet lap={editing} onClose={() => setEditing(null)}
           onViewProgress={() => { const id = editing.id; setEditing(null); nav(`/laps/${id}`) }}
-          onMove={(dir) => moveLap(editing.id, dir)}
-          canMove={[laps.findIndex((l) => l.id === editing.id) > 0, laps.findIndex((l) => l.id === editing.id) < laps.length - 1]}
           onSelectMany={() => { setSelected(new Set([editing.id])); setView('today'); setEditing(null) }}
           onSave={(d) => { editLap(editing.id, d); setEditing(null) }}
           onDelete={() => { deleteLap(editing.id); setEditing(null) }} />

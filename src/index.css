@@ -864,3 +864,81 @@ thead .bp-date { z-index: 3; }
 .bento-go { align-items: stretch; }
 .bento-go .dash-head { color: inherit; }
 .screen-head h1.md-path { color: var(--muted); }
+
+/* ---- UI round 2 (Jan 2 evening) ---- */
+/* Home bento. Phone: Laps on top (tall, no scrolling inside), progress, then
+   Mandala and Stash as two squares. */
+.bento-wrap { flex: 1; min-height: 0; container-type: size; }
+.bento {
+  height: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-areas: "laps laps" "prog prog" "mand stash";
+}
+.bento-mandala, .bento-stash { aspect-ratio: 1; }
+.bento-laps-list { flex: 1; min-height: 0; overflow: hidden; }
+.bento-laps .lap-row { padding: 10px 12px; }
+.bento-laps-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.bento-cta {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 50%; height: 40px; padding: 0 18px;
+  border-radius: 14px; background: var(--sel); color: var(--on-sel); font-weight: 600; font-size: 0.9rem;
+}
+.bento-cta:active { transform: scale(0.98); }
+/* Laptops: Laps and progress on the left; Stash and Mandala on the right.
+   Mandala is a square, and it sets the size of the right column and the
+   bottom row. */
+@media (min-width: 900px) {
+  .bento {
+    --sq: clamp(200px, calc((100cqh - 16px) * 0.46), 340px);
+    grid-template-columns: minmax(0, 1fr) var(--sq);
+    grid-template-rows: minmax(0, 1fr) var(--sq);
+    grid-template-areas: "laps stash" "prog mand";
+  }
+  .bento-mandala { aspect-ratio: auto; }
+  .bento-stash { aspect-ratio: auto; }
+  .bento-cta { min-width: 0; width: 50%; height: 44px; }
+  .bento-progress .progress { flex-direction: row; align-items: center; justify-content: space-between; padding: 24px 32px; gap: 24px; }
+  .bento-progress .progress-today { gap: 22px; }
+  .bento-progress .ring { width: clamp(90px, calc(var(--sq) * 0.5), 150px); height: auto; }
+  .bento-progress .progress-big { font-size: 1.6rem; }
+  .bento-progress .progress-today .muted.small { font-size: 1rem; }
+  .bento-progress .week-streak { font-size: 0.95rem; }
+  .bento-progress .progress-week { flex: 0 1 46%; align-items: stretch; }
+  .bento-progress .bars { height: calc(var(--sq) * 0.42); justify-content: space-between; }
+  .bento-progress .bar-track { width: 16px; }
+  .bento-progress .progress-week-label { text-align: center; font-size: 0.85rem; }
+}
+
+/* Mandala: every grid sits in the middle of the page */
+.md-grid { margin-left: auto; margin-right: auto; }
+.md-grid + .tip { margin-left: auto; margin-right: auto; }
+@media (min-width: 900px) { .md-grid, .md-grid + .tip { max-width: 620px; } }
+
+/* Lap-wise: two in a row, for the list and for a lap's targets */
+.lw-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 600px) {
+  .lw-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+}
+@media (min-width: 900px) {
+  .lw-search, .lw-list { max-width: none; }
+  .lw-search .input { width: calc(50% - 5px); }
+}
+
+/* Dragging a lap: the picked-up card lifts; the one under it is outlined */
+.lap-picked { box-shadow: 0 12px 28px -10px var(--shadow); border-color: var(--ice) !important; transform: scale(1.02); transition: transform 0.15s var(--ease); position: relative; z-index: 3; }
+.lap-drop { outline: 2px dashed var(--ice); outline-offset: 2px; }
+
+/* Home bento, final: the board fills the screen, and grows if the Laps list
+   needs more room (then the page scrolls). The Laps tile never scrolls inside. */
+.screen.screen-bento { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
+@media (max-width: 599px) { .screen.screen-bento { height: auto; min-height: calc(100dvh / 0.9); } }
+.bento-wrap { container-type: normal; display: flex; flex-direction: column; }
+.bento { flex: 1; height: auto; grid-template-rows: minmax(min-content, 1fr) auto auto; }
+.bento-laps-list { flex: 1 0 auto; overflow: visible; }
+.bento-laps { overflow: visible; }
+@media (min-width: 900px) {
+  .bento {
+    --sq: clamp(200px, calc((100dvh - 330px) * 0.46), 340px);
+    grid-template-rows: minmax(min-content, 1fr) var(--sq);
+  }
+}

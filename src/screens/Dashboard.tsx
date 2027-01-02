@@ -1,16 +1,14 @@
 // Home: a bento dashboard. One look at today: the laps left to tick, your
-// progress, your Mandala, your Stash, and what's coming up in Laps. The whole
-// board fits above the bottom bar, so nothing slides under it.
+// progress, your Mandala and your Stash. The board fills the screen and ends
+// above the bottom bar; with a long Laps list it grows and the page scrolls.
 import { Link } from 'react-router-dom'
 import { useLaps, isOn, isDone } from '../lib/laps'
 import { useStash } from '../lib/store'
 import { useMandala, COLORS, CENTER, AROUND } from '../lib/mandala'
-import { long, short } from '../lib/days'
+import { long } from '../lib/days'
 import LapRow from '../components/LapRow'
 import LapProgress from '../components/LapProgress'
 import TopBar from '../components/TopBar'
-import { IconBack } from '../components/icons'
-import { useWide } from '../hooks/useWide'
 import { useLapTap } from './Laps'
 
 export default function Dashboard() {
@@ -20,11 +18,10 @@ export default function Dashboard() {
   const { tap, sheet, day } = useLapTap()
   const on = laps.filter((l) => isOn(l, day))
   const done = on.filter((l) => isDone(l, day)).length
-  // Only what's left to do today: 6 on a laptop (a 2 by 3 grid), 3 on a phone
-  const wide = useWide()
+  // Only what's left to do today, up to 6. The Laps tile grows to fit them,
+  // so it never scrolls inside.
   const left = on.filter((l) => !isDone(l, day))
-  const shown = left.slice(0, wide ? 6 : 3)
-  const soon = laps.filter((l) => l.start > day).sort((a, b) => a.start.localeCompare(b.start))
+  const shown = left.slice(0, 6)
   const count = (l: number) => `${l} ${l === 1 ? 'link' : 'links'}`
 
   return (
@@ -35,19 +32,22 @@ export default function Dashboard() {
         <p className="muted">{long(day)}</p>
       </div>
 
-      <div className="bento">
+      <div className="bento-wrap"><div className="bento">
         <section className="dash-card bento-tile bento-laps">
           <div className="dash-head">
             <span>Laps</span>
             <span className="muted small">{on.length ? `${done} of ${on.length} done` : ''}</span>
           </div>
-          <div className="bento-scroll">
+          <div className="bento-laps-list">
             {shown.length > 0
               ? <div className="lap-list dash-laps">{shown.map((l) => <LapRow key={l.id} lap={l} day={day} onTap={() => tap(l)} />)}</div>
               : <p className="muted small dash-empty">
                   {on.length ? 'All done for today. Nice work.' : laps.length ? 'Nothing running today.' : 'Add your first lap, a habit you want to build.'}
                 </p>}
-            {left.length > shown.length && <p className="muted small dash-more">{left.length - shown.length} more in Laps</p>}
+          </div>
+          <div className="bento-laps-foot">
+            <span className="muted small">{left.length > shown.length ? `${left.length - shown.length} more in Laps` : ''}</span>
+            <Link to="/laps" className="bento-cta">Go to Laps</Link>
           </div>
         </section>
 
@@ -89,16 +89,7 @@ export default function Dashboard() {
           </div>
         </Link>
 
-        <Link to="/laps" className="dash-card bento-tile bento-go dash-go">
-          <span className="dash-head bento-go-head">
-            <span>Go to Laps</span>
-            <IconBack className="dash-arrow" width={20} height={20} />
-          </span>
-          <span className="muted small bento-soon">
-            {soon.length ? `Next up: ${soon[0].title}, starts ${short(soon[0].start)}` : 'Nothing new coming up'}
-          </span>
-        </Link>
-      </div>
+      </div></div>
       {sheet}
     </div>
   )

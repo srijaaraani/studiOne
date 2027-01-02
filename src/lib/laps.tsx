@@ -124,6 +124,7 @@ type Laps = {
   deleteLap: (id: string) => void
   setLog: (id: string, day: string, value: number | undefined) => void
   moveLap: (id: string, dir: -1 | 1) => void
+  reorderLap: (id: string, toId: string) => void
 }
 
 const LapsContext = createContext<Laps | null>(null)
@@ -273,8 +274,24 @@ export function LapsProvider({ children }: { children: ReactNode }) {
   }, [change])
 
   const laps = useMemo(() => data.laps.filter((l) => !l.deleted).sort((a, b) => a.order - b.order), [data.laps])
-  const value = useMemo(() => ({ laps, lapsSynced, addLap, editLap, deleteLap, setLog, moveLap }),
-    [laps, lapsSynced, addLap, editLap, deleteLap, setLog, moveLap])
+  // Drag and drop: the dragged lap takes the place of the one it's dropped on
+  const reorderLap = useCallback((id: string, toId: string) => {
+    if (id === toId) return
+    change((x) => {
+      const list = x.laps.filter((l) => !l.deleted).sort((a, b) => a.order - b.order)
+      const from = list.findIndex((l) => l.id === id), to = list.findIndex((l) => l.id === toId)
+      if (from < 0 || to < 0) return x
+      const moved = [...list]
+      const [it] = moved.splice(from, 1)
+      moved.splice(to, 0, it)
+      const next = new Map(moved.map((l, n) => [l.id, n]))
+      const t = Date.now()
+      return { ...x, laps: x.laps.map((l) => (next.has(l.id) && next.get(l.id) !== l.order ? { ...l, order: next.get(l.id)!, updatedMs: t } : l)) }
+    })
+  }, [change])
+
+  const value = useMemo(() => ({ laps, lapsSynced, addLap, editLap, deleteLap, setLog, moveLap, reorderLap }),
+    [laps, lapsSynced, addLap, editLap, deleteLap, setLog, moveLap, reorderLap])
   return <LapsContext.Provider value={value}>{children}</LapsContext.Provider>
 }
 

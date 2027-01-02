@@ -3,12 +3,12 @@
 import { useState } from 'react'
 import Sheet from './Sheet'
 import { targetOn, type Lap, type LapDraft } from '../lib/laps'
-import { IconSelect, IconUp, IconDown } from './icons'
+import { IconSelect } from './icons'
 import { YEAR_END, today, short } from '../lib/days'
 
-export default function LapSheet({ lap, onSave, onDelete, onClose, onSelectMany, onViewProgress, onMove, canMove }: {
+export default function LapSheet({ lap, onSave, onDelete, onClose, onSelectMany, onViewProgress }: {
   lap?: Lap; onSave: (d: LapDraft) => void; onDelete?: () => void; onClose: () => void; onSelectMany?: () => void
-  onViewProgress?: () => void; onMove?: (dir: -1 | 1) => void; canMove?: [boolean, boolean]
+  onViewProgress?: () => void
 }) {
   const [title, setTitle] = useState(lap?.title ?? '')
   const [kind, setKind] = useState<Lap['kind']>(lap?.kind ?? 'check')
@@ -68,13 +68,6 @@ export default function LapSheet({ lap, onSave, onDelete, onClose, onSelectMany,
         <button className="btn btn-primary btn-full" disabled={!ok}>{lap ? 'Save' : 'Add lap'}</button>
       </form>
       {onViewProgress && <button type="button" className="btn btn-quiet btn-full lap-progress-btn" onClick={onViewProgress}>View lap progress</button>}
-      {onMove && (
-        <div className="lap-order">
-          <span className="muted small">Order in your list</span>
-          <button type="button" className="icon-btn icon-sm" disabled={!canMove?.[0]} onClick={() => onMove(-1)} aria-label="Move up"><IconUp width={18} height={18} /></button>
-          <button type="button" className="icon-btn icon-sm" disabled={!canMove?.[1]} onClick={() => onMove(1)} aria-label="Move down"><IconDown width={18} height={18} /></button>
-        </div>
-      )}
       {onDelete && (confirm
         ? <button className="btn btn-danger btn-full" onClick={onDelete}>Delete this lap and its days</button>
         : <button className="btn btn-ghost btn-full danger" onClick={() => setConfirm(true)}>Delete lap</button>)}
